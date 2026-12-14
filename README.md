@@ -78,3 +78,4 @@ python evals/run_evals.py --live
 - **Adzuna pay transparency & snippets:** Adzuna descriptions are truncated snippets (~500–1,000 chars) and many employers omit salary or provide ML-predicted estimates (`salary_is_predicted="1"`), which are excluded from employer-disclosed median/IQR stats.
 - **Static FX rates:** Cross-currency normalization relies on documented reference rates in `backend/scout/tools.py` rather than a live FX feed.
 - **Adzuna geography coverage:** Works best in Adzuna-supported countries (`us`, `in`, `gb`, `ca`, `au`, `sg`, `de`, etc.); unsupported countries fall back to thin/zero results and trigger Low-confidence reporting.
+- **Demo API authentication & rate limiting:** `/api/runs` and `/api/preferences` are unauthenticated for local evaluation. Before deploying publicly, place them behind authentication and per-user rate limiting to protect LLM/Adzuna quota.

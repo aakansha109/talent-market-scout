@@ -131,13 +131,22 @@ def intake_node(state: ScoutState, store: BaseStore | None = None) -> dict[str, 
     if explicit_updates:
         prefs = save_user_preferences(store, user_id, explicit_updates)
 
-    # Apply stored preferences if omitted on this request
-    effective_currency = raw_req.currency or prefs.get("currency")
-    effective_work_mode = raw_req.work_mode or prefs.get("work_mode")
-    if not raw_req.currency and prefs.get("currency"):
-        assumptions.append(f"Applied saved user preference currency='{prefs['currency']}' from LangGraph Store.")
-    if not raw_req.work_mode and prefs.get("work_mode"):
-        assumptions.append(f"Applied saved user preference work_mode='{prefs['work_mode']}' from LangGraph Store.")
+    # Apply stored preferences defensively if valid and omitted on this request
+    raw_pref_cur = prefs.get("currency")
+    pref_currency = (
+        str(raw_pref_cur).strip().upper()
+        if isinstance(raw_pref_cur, str) and len(raw_pref_cur.strip()) == 3 and raw_pref_cur.strip().isalpha()
+        else None
+    )
+    raw_pref_mode = prefs.get("work_mode")
+    pref_work_mode = raw_pref_mode if raw_pref_mode in {"remote", "hybrid", "onsite", "any"} else None
+
+    effective_currency = raw_req.currency or pref_currency
+    effective_work_mode = raw_req.work_mode or pref_work_mode
+    if not raw_req.currency and pref_currency:
+        assumptions.append(f"Applied saved user preference currency='{pref_currency}' from LangGraph Store.")
+    if not raw_req.work_mode and pref_work_mode:
+        assumptions.append(f"Applied saved user preference work_mode='{pref_work_mode}' from LangGraph Store.")
 
     prompt_payload = raw_req.model_dump()
     messages = [

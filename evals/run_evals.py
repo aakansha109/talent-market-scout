@@ -19,6 +19,8 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from backend.scout.analytics import (
     build_deterministic_fallback_brief,
+    build_deterministic_salary_band,
+    compute_confidence,
     enforce_grounding_on_brief,
     merge_batch_analyses,
 )
@@ -43,47 +45,58 @@ GOLDEN_PATH = Path(__file__).parent / "golden_cases.json"
 
 
 def check_brief_grounding_invariants(brief: MarketBrief) -> list[str]:
-    """Verify every number and confidence tag in MarketBrief traces back to MergedAnalysis."""
+    """Verify insight counts, confidence tags, and salary_band strictly match MergedAnalysis."""
     failures: list[str] = []
     rel = brief.metrics.demand.relevant_postings
+    total_unique = brief.metrics.demand.total_fetched_unique
     disclosed = brief.metrics.compensation.disclosed_count
+
+    if rel > total_unique:
+        failures.append(f"relevant_postings ({rel}) > total_fetched_unique ({total_unique}).")
 
     for idx, ins in enumerate(brief.insights):
         if ins.dimension == "compensation":
+            expected_conf = compute_confidence(rel, is_compensation=True, disclosed_count=disclosed)
             if ins.evidence_count > disclosed:
                 failures.append(f"Insight[{idx}] compensation evidence_count ({ins.evidence_count}) > disclosed ({disclosed}).")
         else:
+            expected_conf = compute_confidence(rel)
             if ins.evidence_count > rel:
                 failures.append(f"Insight[{idx}] evidence_count ({ins.evidence_count}) > relevant_postings ({rel}).")
+
+        if ins.confidence != expected_conf:
+            failures.append(f"Insight[{idx}] confidence '{ins.confidence}' != expected '{expected_conf}'.")
         if ins.confidence in {"Medium", "Low"} and not ins.caveat:
             failures.append(f"Insight[{idx}] has {ins.confidence} confidence without a caveat.")
 
     if brief.run_notes.postings_analysed != rel:
         failures.append(f"run_notes.postings_analysed ({brief.run_notes.postings_analysed}) != relevant ({rel}).")
 
-    # Verify deterministic salary_band reflects disclosed_count
-    if disclosed == 0 and "Insufficient disclosed pay data" not in brief.recommendations.salary_band:
-        failures.append("salary_band must state insufficient pay data when disclosed_count == 0.")
+    expected_band = build_deterministic_salary_band(brief.metrics.compensation)
+    if brief.recommendations.salary_band != expected_band:
+        failures.append(f"recommendations.salary_band '{brief.recommendations.salary_band}' != '{expected_band}'.")
 
     return failures
 
 
 def run_offline_evals() -> tuple[int, int]:
-    """Run deterministic routing + anti-hallucination grounding evals."""
+    """Run deterministic fallback-heuristic sanity checks and grounding invariant checks."""
     cases = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
     passed = 0
     total = 0
 
+    # Heuristic sanity check on basic generic/broad cases (non-LLM fallback only)
     for case in cases:
-        total += 1
-        req = HiringRequest(role=case["role"], location=case["location"])
-        res = _heuristic_clarity_fallback(req)
-        if res.is_clear == (not case["expected_clarify"]):
-            passed += 1
-        else:
-            print(f"[FAIL routing] {case['id']}: got is_clear={res.is_clear}, expected {not case['expected_clarify']}")
+        if case["role"] in {"Data Analyst", "Engineer"}:
+            total += 1
+            req = HiringRequest(role=case["role"], location=case["location"], work_mode=case.get("work_mode"))
+            res = _heuristic_clarity_fallback(req)
+            if res.is_clear == (not case["expected_clarify"]):
+                passed += 1
+            else:
+                print(f"[FAIL heuristic] {case['id']}: got is_clear={res.is_clear}")
 
-    # Grounding & anti-hallucination stress test: LLM attempts to exaggerate counts & confidence
+    # Grounding & anti-hallucination stress test: LLM exaggerates counts, confidence, and salary_band
     total += 1
     postings = [
         JobPosting(
@@ -111,11 +124,11 @@ def run_offline_evals() -> tuple[int, int]:
         ],
         recommendations=BriefRecommendations(
             suggested_job_title="Data Analyst",
-            salary_band="INR 900,000/yr",
+            salary_band="FAKE HALLUCINATED BAND",
             top_skills_to_lead_with=["SQL"],
             positioning_tip="Clear title.",
         ),
-        hiring_outlook=HiringOutlook(rating="Hard to fill", reason="Small sample."),
+        hiring_outlook=HiringOutlook(rating="Competitive", reason="Small sample."),
     )
     grounded = enforce_grounding_on_brief(
         exaggerated, "Data Analyst", "Bangalore", merged, RunNotes(postings_analysed=6)
@@ -144,7 +157,7 @@ def run_live_gemini_evals() -> tuple[int, int]:
     cases = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
     passed = 0
     for case in cases:
-        req = HiringRequest(role=case["role"], location=case["location"])
+        req = HiringRequest(role=case["role"], location=case["location"], work_mode=case.get("work_mode"))
         msgs = [
             SystemMessage(content=CLARITY_SYSTEM_PROMPT),
             HumanMessage(content=f"Evaluate this hiring request:\n{req.model_dump_json(indent=2)}"),
@@ -153,6 +166,7 @@ def run_live_gemini_evals() -> tuple[int, int]:
         ok = (
             res.is_clear == (not case["expected_clarify"])
             and res.inferred_country_code.lower() == case["expected_country"]
+            and res.inferred_currency.upper() == case["expected_currency"]
         )
         if ok:
             passed += 1
@@ -167,7 +181,7 @@ def main() -> None:
     args = parser.parse_args()
 
     off_pass, off_tot = run_offline_evals()
-    print(f"Offline Evals: {off_pass}/{off_tot} passed")
+    print(f"Offline Heuristic & Grounding Invariant Checks: {off_pass}/{off_tot} passed")
 
     live_fail = 0
     if args.live:

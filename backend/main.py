@@ -9,12 +9,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from langgraph.store.memory import InMemoryStore
 from langgraph.types import Command
-from pydantic import BaseModel, Field
-
 from backend.scout.config import get_settings
 from backend.scout.graph import build_checkpointer, build_scout_graph
 from backend.scout.memory import load_user_preferences, save_user_preferences
-from backend.scout.schemas import HiringRequest
+from backend.scout.schemas import HiringRequest, WorkMode
+from backend.scout.tools import redact_secrets
+from pydantic import BaseModel, Field, field_validator
 
 settings = get_settings()
 
@@ -58,8 +58,18 @@ class ResumeRunRequest(BaseModel):
 class PreferencesPatch(BaseModel):
     """User preferences stored across runs in LangGraph Store."""
 
-    currency: str | None = None
-    work_mode: str | None = None
+    currency: str | None = Field(default=None, description="3-letter ISO currency code, e.g. 'INR', 'USD'")
+    work_mode: WorkMode | None = Field(default=None, description="Preferred work mode: remote, hybrid, onsite, or any")
+
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, v: str | None) -> str | None:
+        if v is None or v.strip() == "":
+            return None
+        cleaned = v.strip().upper()
+        if len(cleaned) != 3 or not cleaned.isalpha():
+            raise ValueError("currency must be a 3-letter ISO code (e.g. 'INR', 'USD').")
+        return cleaned
 
 
 class RunTraceSummary(BaseModel):
@@ -182,7 +192,13 @@ def start_run(payload: StartRunRequest) -> RunStatusResponse:
         "raw_request": payload.request,
         "require_plan_approval": payload.require_plan_approval,
     }
-    scout_graph.invoke(initial_state, config=config)
+    try:
+        scout_graph.invoke(initial_state, config=config)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=500,
+            detail=redact_secrets(f"Agent execution failed ({type(exc).__name__})."),
+        ) from exc
     return _build_run_response(thread_id)
 
 
@@ -194,7 +210,19 @@ def resume_run(thread_id: str, payload: ResumeRunRequest) -> RunStatusResponse:
     if not snapshot or not snapshot.values:
         raise HTTPException(status_code=404, detail=f"Thread '{thread_id}' not found.")
 
-    scout_graph.invoke(Command(resume=payload.resume_data), config=config)
+    if _extract_interrupt_payload(snapshot) is None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Thread '{thread_id}' is not paused at an interrupt.",
+        )
+
+    try:
+        scout_graph.invoke(Command(resume=payload.resume_data), config=config)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=500,
+            detail=redact_secrets(f"Failed to resume thread ({type(exc).__name__})."),
+        ) from exc
     return _build_run_response(thread_id)
 
 

@@ -20,6 +20,12 @@ def test_health_and_preferences_endpoints() -> None:
     assert get_resp.status_code == 200
     assert get_resp.json()["preferences"]["currency"] == "INR"
 
+    bad_mode = client.put("/api/preferences/test_csm", json={"work_mode": "foo"})
+    assert bad_mode.status_code == 422
+
+    bad_cur = client.put("/api/preferences/test_csm", json={"currency": "rupees"})
+    assert bad_cur.status_code == 422
+
 
 def test_api_hitl_pause_and_resume_flow(monkeypatch) -> None:
     _patch_llm_and_tools(monkeypatch, postings_count=14, ambiguous=True)
@@ -59,3 +65,10 @@ def test_api_hitl_pause_and_resume_flow(monkeypatch) -> None:
     assert body3["status"] == "completed"
     assert body3["brief"]["role"] == "Software Engineer"
     assert "Talent Market Brief" in body3["brief_markdown"]
+
+    # Double-clicking / resuming an already-completed thread must return 409 Conflict
+    duplicate_resume = client.post(
+        f"/api/runs/{thread_id}/resume",
+        json={"resume_data": {"approved": True}},
+    )
+    assert duplicate_resume.status_code == 409

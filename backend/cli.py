@@ -79,11 +79,14 @@ def run_interactive(
             print("\n--- AGENT PAUSED: Review Search Plan ---")
             plan = intr.get("search_plan") or {}
             print(json.dumps(plan, indent=2))
-            choice = input("Approve search plan? [Y/n] (or type comma-separated title overrides): ").strip()
-            if choice == "" or choice.lower() in {"y", "yes"}:
+            choice = input("Approve search plan? [Y/edit/reject]: ").strip()
+            lowered = choice.lower()
+            if choice == "" or lowered in {"y", "yes", "ok", "approve", "approved"}:
                 graph.invoke(Command(resume={"approved": True}), config=config)
-            elif choice.lower() in {"n", "no"}:
-                titles_raw = input("Enter title variants (comma-separated): ").strip()
+            elif lowered in {"r", "reject", "rejected", "cancel"}:
+                graph.invoke(Command(resume={"approved": False}), config=config)
+            elif lowered in {"n", "no", "e", "edit"}:
+                titles_raw = input("Enter title variants (comma-separated, blank to keep): ").strip()
                 loc_raw = input(f"Enter location [{plan.get('location', '')}]: ").strip()
                 patch: dict[str, Any] = {}
                 if titles_raw:
@@ -92,8 +95,8 @@ def run_interactive(
                     patch["location"] = loc_raw
                 graph.invoke(Command(resume={"search_plan": patch}), config=config)
             else:
-                titles = [t.strip() for t in choice.split(",") if t.strip()]
-                graph.invoke(Command(resume={"search_plan": {"title_variants": titles}}), config=config)
+                print(f"Unrecognized option '{choice}'; keeping drafted search plan.")
+                graph.invoke(Command(resume={"approved": True}), config=config)
         else:
             val = input(f"\n[Interrupt: {intr}] Enter resume value: ").strip()
             graph.invoke(Command(resume=val), config=config)
@@ -102,6 +105,12 @@ def run_interactive(
     values = snap.values or {}
     brief = values.get("brief")
     brief_md = values.get("brief_markdown", "")
+
+    if brief is None:
+        print("\nRun ended without generating a brief.")
+        if values.get("fetch_errors"):
+            print("Errors:", "; ".join(values["fetch_errors"]))
+        return
 
     print("\n" + "=" * 72)
     print(brief_md)

@@ -16,17 +16,18 @@
     "expected_currency": "USD"
   },
   {
-    "id": "ambiguous_developer_india",
-    "role": "Developer",
-    "location": "India",
+    "id": "ambiguous_nurse_california",
+    "role": "Nurse",
+    "location": "California",
     "expected_clarify": true,
-    "expected_country": "in",
-    "expected_currency": "INR"
+    "expected_country": "us",
+    "expected_currency": "USD"
   },
   {
-    "id": "clear_backend_python_austin",
-    "role": "Senior Backend Python Engineer",
-    "location": "Austin, TX",
+    "id": "clear_remote_python_developer_usa",
+    "role": "Remote Python developer",
+    "location": "USA",
+    "work_mode": "remote",
     "expected_clarify": false,
     "expected_country": "us",
     "expected_currency": "USD"

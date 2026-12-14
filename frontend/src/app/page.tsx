@@ -300,7 +300,7 @@ export default function HomePage() {
                       : "border-rose-200 bg-rose-50 text-rose-700"
                   }`}
                 >
-                  Gemini: {health.gemini_configured ? "Ready" : "Missing Key"}
+                  Gemini: {health.gemini_configured ? "Key Configured" : "Missing Key"}
                 </span>
                 <span
                   className={`rounded-full border px-2.5 py-1 font-medium ${
@@ -309,7 +309,7 @@ export default function HomePage() {
                       : "border-rose-200 bg-rose-50 text-rose-700"
                   }`}
                 >
-                  Adzuna: {health.adzuna_configured ? "Ready" : "Missing Key"}
+                  Adzuna: {health.adzuna_configured ? "Key Configured" : "Missing Key"}
                 </span>
               </div>
             )}
