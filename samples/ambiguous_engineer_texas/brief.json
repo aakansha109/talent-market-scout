@@ -1,0 +1,286 @@
+{
+  "role": "Civil Engineer",
+  "location": "Texas",
+  "currency": "USD",
+  "summary": "Civil Engineer demand across Texas remains active, with 89 relevant postings identified and 53 added in the last 30 days alone. Market compensation is tightly clustered, showing a median annual salary of $115,000 and a middle 50% range of $105,000 to $121,250 across disclosed roles. Employers consistently prioritize candidates with Land Development expertise, AutoCAD Civil 3D proficiency, and strong project management capabilities.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "Hiring momentum is steady across Texas with 89 relevant postings, including 53 roles posted within the last 30 days and 14 in the past 7 days.",
+      "confidence": "High",
+      "evidence_count": 89,
+      "caveat": null
+    },
+    {
+      "dimension": "compensation",
+      "finding": "Disclosed compensation reflects a median annual base of $115,000 with the middle 50% earning between $105,000 and $121,250.",
+      "confidence": "High",
+      "evidence_count": 32,
+      "caveat": null
+    },
+    {
+      "dimension": "skills",
+      "finding": "Land Development is the most requested specialization appearing in 16.9% of postings, followed by Project Management (10.1%) and AutoCAD Civil 3D (6.7%).",
+      "confidence": "High",
+      "evidence_count": 15,
+      "caveat": null
+    },
+    {
+      "dimension": "market_dynamics",
+      "finding": "Recruiting agency and industry competition is concentrated among top hirers like Gpac (9 postings), Jobot (6), Liberty Personnel Services, Inc (6), Quanta Services (6), and Halff (6).",
+      "confidence": "High",
+      "evidence_count": 33,
+      "caveat": null
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Civil Engineer - Land Development",
+    "salary_band": "$105,000 - $121,250/yr",
+    "top_skills_to_lead_with": [
+      "Land Development",
+      "AutoCAD Civil 3D",
+      "Project Management",
+      "Permitting",
+      "Drainage"
+    ],
+    "positioning_tip": "Explicitly highlight active project pipelines in land development and support for Texas Professional Engineer (PE) licensure in the opening lines of the job posting."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Sustained posting volumes (53 added in 30 days) and high demand for specialized land development and PE capabilities create strong talent competition among engineering consultancies."
+  },
+  "metrics": {
+    "demand": {
+      "relevant_postings": 89,
+      "total_fetched_unique": 89,
+      "posted_last_7_days": 14,
+      "posted_last_14_days": 25,
+      "posted_last_30_days": 53,
+      "unknown_date_count": 0,
+      "top_employers": [
+        {
+          "company": "Gpac",
+          "posting_count": 9
+        },
+        {
+          "company": "Jobot",
+          "posting_count": 6
+        },
+        {
+          "company": "Liberty Personnel Services, Inc",
+          "posting_count": 6
+        },
+        {
+          "company": "Quanta Services",
+          "posting_count": 6
+        },
+        {
+          "company": "Halff",
+          "posting_count": 6
+        }
+      ]
+    },
+    "compensation": {
+      "currency": "USD",
+      "period": "annual",
+      "disclosed_count": 32,
+      "total_relevant": 89,
+      "disclosure_rate_pct": 36.0,
+      "min_salary": 52979.5,
+      "p25_salary": 105000.0,
+      "median_salary": 115000.0,
+      "p75_salary": 121250.0,
+      "max_salary": 336000.0,
+      "predicted_excluded_count": 57
+    },
+    "top_skills": [
+      {
+        "skill": "Land Development",
+        "posting_count": 15,
+        "share_pct": 16.9
+      },
+      {
+        "skill": "Civil Engineering",
+        "posting_count": 11,
+        "share_pct": 12.4
+      },
+      {
+        "skill": "Project Management",
+        "posting_count": 9,
+        "share_pct": 10.1
+      },
+      {
+        "skill": "Permitting",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "AutoCAD Civil 3D",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "Drainage",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "Grading",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "EPC",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "Structural Engineering",
+        "posting_count": 6,
+        "share_pct": 6.7
+      },
+      {
+        "skill": "Transportation Engineering",
+        "posting_count": 5,
+        "share_pct": 5.6
+      },
+      {
+        "skill": "Water Resources",
+        "posting_count": 5,
+        "share_pct": 5.6
+      },
+      {
+        "skill": "Water/Wastewater Design",
+        "posting_count": 4,
+        "share_pct": 4.5
+      }
+    ],
+    "themes": [
+      "High demand for AutoCAD Civil 3D and land development experience",
+      "Strong emphasis on Texas Professional Engineer (PE) licensure",
+      "Growth in municipal infrastructure and renewable energy/power sectors",
+      "Strong emphasis on EIT and PE licensure requirements across Texas offices",
+      "Prevalence of specialized tracks such as Land Development, Water Resources, and SUE/Utility Coordination",
+      "Frequent requirement for design software proficiency including AutoCAD Civil 3D and MicroStation"
+    ],
+    "relevant_posting_ids": [
+      "5970546353",
+      "5998113079",
+      "5980667288",
+      "5990799843",
+      "5990797242",
+      "5990800745",
+      "5976868007",
+      "5999154939",
+      "5941448342",
+      "5997017120",
+      "5998544912",
+      "5984360825",
+      "5968853720",
+      "5985997211",
+      "5954103462",
+      "5954103464",
+      "5954103473",
+      "5954103460",
+      "5970341744",
+      "5970341733",
+      "5970341762",
+      "5970341905",
+      "5947867123",
+      "5985782653",
+      "5931802971",
+      "5961349608",
+      "5970341841",
+      "5970341857",
+      "5970341775",
+      "5970342027",
+      "5968544118",
+      "5989626952",
+      "5938843552",
+      "5975881343",
+      "5954103430",
+      "5970090066",
+      "5995865911",
+      "5966061511",
+      "5969216050",
+      "5966061506",
+      "5986337284",
+      "5974847956",
+      "5952667671",
+      "5997119872",
+      "5969216045",
+      "6002437625",
+      "5953851915",
+      "5966061498",
+      "5966733832",
+      "5967067581",
+      "5965555120",
+      "5960522874",
+      "5960522866",
+      "5960522868",
+      "5927666712",
+      "5946656314",
+      "5979368353",
+      "5994619096",
+      "5927322773",
+      "6002416200",
+      "5954137878",
+      "5958221218",
+      "5938023647",
+      "5927640173",
+      "5984730783",
+      "5997984120",
+      "5944582163",
+      "5947804422",
+      "5940287885",
+      "6000947168",
+      "5977312712",
+      "5977312711",
+      "5930080082",
+      "5956951036",
+      "5957014380",
+      "5999015236",
+      "5983535152",
+      "5936717870",
+      "5954089097",
+      "5985934414",
+      "5999891374",
+      "5941561256",
+      "5954474512",
+      "5927637186",
+      "5936777376",
+      "6002249273",
+      "5933366665",
+      "5965884724",
+      "5933069718"
+    ]
+  },
+  "run_notes": {
+    "questions_asked": [
+      "What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)?",
+      "What specific city in Texas or remote preference applies to this role?",
+      "What is the expected seniority level for this position?"
+    ],
+    "answers_given": [
+      "civil",
+      "hybrid",
+      "fresher level"
+    ],
+    "raw_postings_fetched": 96,
+    "duplicates_removed": 7,
+    "postings_analysed": 89,
+    "retries_performed": 1,
+    "broadening_steps": [
+      "Retry 1: found 2 postings; broadened titles=['Civil Engineer', 'Entry Level Civil Engineer', 'Civil Engineer EIT', 'Junior Civil Engineer', 'Graduate Civil Engineer'], location='Texas', date_days=60."
+    ],
+    "confidence_thresholds_used": "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 postings (or 3-4 disclosed salaries); Low: <10 postings (or <3 disclosed salaries).",
+    "assumptions": [
+      "Inferred output currency 'USD' from location 'Texas'.",
+      "Assumed Austin, Texas as the default major hub since the location answer provided a work mode instead of a city.",
+      "Excluded 57 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
+    ],
+    "api_warnings": [
+      "Adzuna API returned HTTP 503 for query 'Civil Engineer EIT'."
+    ]
+  }
+}

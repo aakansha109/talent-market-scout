@@ -1,0 +1,34 @@
+[
+  {
+    "id": "clear_data_analyst_bangalore",
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "expected_clarify": false,
+    "expected_country": "in",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ambiguous_engineer_texas",
+    "role": "Engineer",
+    "location": "Texas",
+    "expected_clarify": true,
+    "expected_country": "us",
+    "expected_currency": "USD"
+  },
+  {
+    "id": "ambiguous_developer_india",
+    "role": "Developer",
+    "location": "India",
+    "expected_clarify": true,
+    "expected_country": "in",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "clear_backend_python_austin",
+    "role": "Senior Backend Python Engineer",
+    "location": "Austin, TX",
+    "expected_clarify": false,
+    "expected_country": "us",
+    "expected_currency": "USD"
+  }
+]

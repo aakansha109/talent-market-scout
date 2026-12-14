@@ -1,0 +1,42 @@
+{
+  "thread_id": "9bd12d6e-96e9-45e7-9f1c-86fe0358fd8e",
+  "input_request": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null,
+    "notes": null
+  },
+  "clarification_questions": [],
+  "clarification_answers": {},
+  "search_plan": {
+    "title_variants": [
+      "Data Analyst",
+      "Business Intelligence Analyst",
+      "BI Analyst",
+      "Analytics Analyst"
+    ],
+    "location": "Bangalore",
+    "country_code": "in",
+    "date_days": 30,
+    "target_postings": 50,
+    "rationale": "Bangalore is a high-volume market in India for data professionals. Combining 'Data Analyst' with adjacent BI and analytics titles captures standard market postings across both tech startups and enterprise firms."
+  },
+  "tool_calls_log": [
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 50,
+      "error": null
+    }
+  ],
+  "fetch_errors": []
+}

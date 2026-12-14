@@ -1,0 +1,118 @@
+{
+  "thread_id": "4ce30f0b-b787-47d5-87ea-765d98b4b723",
+  "input_request": {
+    "role": "Engineer",
+    "location": "Texas",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null,
+    "notes": null
+  },
+  "clarification_questions": [
+    "What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)?",
+    "What specific city in Texas or remote preference applies to this role?",
+    "What is the expected seniority level for this position?"
+  ],
+  "clarification_answers": {
+    "What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)?": "civil",
+    "What specific city in Texas or remote preference applies to this role?": "hybrid",
+    "What is the expected seniority level for this position?": "fresher level"
+  },
+  "search_plan": {
+    "title_variants": [
+      "Civil Engineer",
+      "Entry Level Civil Engineer",
+      "Civil Engineer EIT",
+      "Junior Civil Engineer",
+      "Graduate Civil Engineer"
+    ],
+    "location": "Texas",
+    "country_code": "us",
+    "date_days": 60,
+    "target_postings": 50,
+    "rationale": "Added a broader title variant and extended the lookback window to 60 days to increase recall on retry 1."
+  },
+  "tool_calls_log": [
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Entry Level Civil Engineer",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 2,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Civil Engineer",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 60
+      },
+      "ok": true,
+      "count": 50,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Entry Level Civil Engineer",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 60
+      },
+      "ok": true,
+      "count": 7,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Civil Engineer EIT",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 60
+      },
+      "ok": false,
+      "count": 0,
+      "error": "Adzuna API returned HTTP 503 for query 'Civil Engineer EIT'."
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Junior Civil Engineer",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 60
+      },
+      "ok": true,
+      "count": 6,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Graduate Civil Engineer",
+        "where": "Texas",
+        "country": "us",
+        "page": 1,
+        "max_days_old": 60
+      },
+      "ok": true,
+      "count": 31,
+      "error": null
+    }
+  ],
+  "fetch_errors": [
+    "Adzuna API returned HTTP 503 for query 'Civil Engineer EIT'."
+  ]
+}

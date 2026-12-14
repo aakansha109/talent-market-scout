@@ -1,0 +1,232 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "currency": "INR",
+  "summary": "Data Analyst hiring in Bangalore demonstrates steady demand with 49 relevant postings recorded over the last 30 days, including 19 active openings posted within the past 7 days. Disclosed annual compensation shows a median of INR 1,450,000 (14.5 LPA) with a middle 50% range of INR 1,100,000 to INR 1,600,000 across the 10.2% of roles reporting pay. Employers predominantly prioritize foundational querying and analytics capabilities alongside structured data governance and BI reporting.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "Bangalore maintains solid hiring velocity with 49 total active postings in the past 30 days, led by multinational GCCs and tech centers including Eurofins GSC IT DC with 3 postings alongside Target and Smiths Detection with 2 postings each.",
+      "confidence": "High",
+      "evidence_count": 49,
+      "caveat": null
+    },
+    {
+      "dimension": "compensation",
+      "finding": "Disclosed salaries establish an annual median of INR 1,450,000 (14.5 LPA), spanning from INR 1,100,000 (11.0 LPA) at the 25th percentile to INR 1,600,000 (16.0 LPA) at the 75th percentile.",
+      "confidence": "High",
+      "evidence_count": 5,
+      "caveat": null
+    },
+    {
+      "dimension": "skills",
+      "finding": "SQL represents the most demanded core technical skill across 4 postings (8.2%), followed by Data Governance across 3 postings (6.1%), with Power BI and Python both appearing in 2 postings (4.1%).",
+      "confidence": "High",
+      "evidence_count": 4,
+      "caveat": null
+    },
+    {
+      "dimension": "market_dynamics",
+      "finding": "Recent hiring momentum is high, with 35 of the 49 postings (71.4%) published within the last 14 days and 19 within the last 7 days, indicating fresh intake cycles across local corporate hubs.",
+      "confidence": "High",
+      "evidence_count": 49,
+      "caveat": null
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": "INR 1,100,000 - INR 1,600,000 per year (11.0 - 16.0 LPA)",
+    "top_skills_to_lead_with": [
+      "SQL",
+      "Data Governance",
+      "Power BI",
+      "Python",
+      "Data Quality"
+    ],
+    "positioning_tip": "Highlight explicit experience in SQL querying alongside enterprise data governance frameworks and Power BI dashboard creation to align directly with top Bangalore employer requirements."
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "Sustained posting volumes with 19 new listings in the last 7 days create strong competition for candidates possessing combined SQL, Power BI, and data governance proficiencies."
+  },
+  "metrics": {
+    "demand": {
+      "relevant_postings": 49,
+      "total_fetched_unique": 49,
+      "posted_last_7_days": 19,
+      "posted_last_14_days": 35,
+      "posted_last_30_days": 49,
+      "unknown_date_count": 0,
+      "top_employers": [
+        {
+          "company": "Eurofins GSC IT DC",
+          "posting_count": 3
+        },
+        {
+          "company": "Smiths Detection",
+          "posting_count": 2
+        },
+        {
+          "company": "Target",
+          "posting_count": 2
+        },
+        {
+          "company": "Euromonitor",
+          "posting_count": 2
+        },
+        {
+          "company": "India\u2019s first online school",
+          "posting_count": 1
+        }
+      ]
+    },
+    "compensation": {
+      "currency": "INR",
+      "period": "annual",
+      "disclosed_count": 5,
+      "total_relevant": 49,
+      "disclosure_rate_pct": 10.2,
+      "min_salary": 600000.0,
+      "p25_salary": 1100000.0,
+      "median_salary": 1450000.0,
+      "p75_salary": 1600000.0,
+      "max_salary": 1950000.0,
+      "predicted_excluded_count": 0
+    },
+    "top_skills": [
+      {
+        "skill": "SQL",
+        "posting_count": 4,
+        "share_pct": 8.2
+      },
+      {
+        "skill": "Data Governance",
+        "posting_count": 3,
+        "share_pct": 6.1
+      },
+      {
+        "skill": "Power BI",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Python",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Data Quality",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Data Architecture",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Power Query",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "DAX",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Relational Databases",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Apache Spark",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "PL/SQL",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "SAS",
+        "posting_count": 1,
+        "share_pct": 2.0
+      }
+    ],
+    "themes": [
+      "High prevalence of SQL and Power BI requirements",
+      "Domain-specific analysis (Clinical, Finance, Risk)",
+      "Cloud data platforms migration and integration",
+      "High concentration of enterprise data governance and visualization requirements",
+      "Roles often require domain-specific knowledge in banking, healthcare, or CRM platforms",
+      "Positions based in major tech hubs in Bangalore with hybrid or full-time corporate setups"
+    ],
+    "relevant_posting_ids": [
+      "5969568911",
+      "5983734064",
+      "5989783492",
+      "5987239980",
+      "5972370915",
+      "5982300432",
+      "5964774530",
+      "6000805227",
+      "6002220974",
+      "6001461608",
+      "5972408749",
+      "5979238099",
+      "5995666089",
+      "6000804540",
+      "5996767200",
+      "5987233012",
+      "5988869393",
+      "5996252513",
+      "5997996462",
+      "5991319463",
+      "5986177203",
+      "5970531286",
+      "5994548741",
+      "5973111570",
+      "5990723811",
+      "5987462482",
+      "5964494066",
+      "5983333533",
+      "6000814523",
+      "6000805333",
+      "5975254354",
+      "5964782207",
+      "5988869388",
+      "5993508417",
+      "6001429083",
+      "5967974292",
+      "5996926719",
+      "5993596793",
+      "5972595057",
+      "5970562569",
+      "5987835937",
+      "5986479610",
+      "5989786317",
+      "5993356835",
+      "5996255177",
+      "5988271203",
+      "5984919007",
+      "5985833675",
+      "5965395340"
+    ]
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": [],
+    "raw_postings_fetched": 50,
+    "duplicates_removed": 1,
+    "postings_analysed": 49,
+    "retries_performed": 0,
+    "broadening_steps": [],
+    "confidence_thresholds_used": "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 postings (or 3-4 disclosed salaries); Low: <10 postings (or <3 disclosed salaries).",
+    "assumptions": [
+      "Inferred output currency 'INR' from location 'Bangalore'."
+    ],
+    "api_warnings": []
+  }
+}
