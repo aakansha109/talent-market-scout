@@ -69,6 +69,9 @@ export interface CompensationStats {
 export interface DemandStats {
   relevant_postings: number;
   total_fetched_unique: number;
+  market_total_available?: number | null;
+  irrelevant_removed_count?: number;
+  irrelevant_examples?: string[];
   posted_last_7_days: number;
   posted_last_14_days: number;
   posted_last_30_days: number;
@@ -85,10 +88,14 @@ export interface MergedAnalysis {
 }
 
 export interface RunNotes {
+  run_timestamp_utc?: string;
   questions_asked: string[];
   answers_given: string[];
   raw_postings_fetched: number;
   duplicates_removed: number;
+  irrelevant_removed?: number;
+  irrelevant_examples?: string[];
+  market_total_available?: number | null;
   postings_analysed: number;
   retries_performed: number;
   broadening_steps: string[];

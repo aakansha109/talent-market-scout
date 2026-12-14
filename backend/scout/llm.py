@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Literal, TypeVar
 
 from langchain_core.messages import BaseMessage
@@ -79,7 +80,7 @@ def invoke_structured_with_fallback(
 
     warnings: list[str] = []
     last_error: Exception | None = None
-    for tier in tiers_to_try:
+    for tier_idx, tier in enumerate(tiers_to_try):
         for attempt in range(1, 3):
             try:
                 llm = build_chat_model(tier=tier, temperature=temperature, settings=cfg)
@@ -96,9 +97,13 @@ def invoke_structured_with_fallback(
                         f"Structured output attempt {attempt} failed on tier={tier} ({model_map[tier]}): {type(exc).__name__}: {exc}"
                     )
                 )
-                warnings.append(
-                    f"LLM attempt {attempt} on {model_map[tier]} failed ({type(exc).__name__})."
-                )
+                # Surface warning only when falling back to another model/tier or after both attempts on a tier fail
+                if attempt == 2 or tier_idx > 0:
+                    warnings.append(
+                        f"LLM fallback triggered after {model_map[tier]} failed ({type(exc).__name__})."
+                    )
+                elif attempt == 1:
+                    time.sleep(0.8)
 
     assert last_error is not None
     raise last_error

@@ -78,7 +78,7 @@ export default function HomePage() {
   const [workMode, setWorkMode] = useState<"" | WorkMode>("");
   const [currency, setCurrency] = useState("");
   const [notes, setNotes] = useState("");
-  const [requirePlanApproval, setRequirePlanApproval] = useState(true);
+  const [requirePlanApproval, setRequirePlanApproval] = useState(false);
 
   // Execution state
   const [loading, setLoading] = useState(false);
@@ -772,12 +772,14 @@ export default function HomePage() {
               {/* KPI Strip */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="text-xs text-slate-500">Relevant Postings</div>
+                  <div className="text-xs text-slate-500">Sample Analysed</div>
                   <div className="mt-1 text-2xl font-bold text-slate-900">
                     {brief.metrics.demand.relevant_postings}
                   </div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
-                    of {brief.metrics.demand.total_fetched_unique} unique
+                    {brief.metrics.demand.market_total_available
+                      ? `of ~${brief.metrics.demand.market_total_available.toLocaleString()} live on Adzuna`
+                      : `of ${brief.metrics.demand.total_fetched_unique} unique`}
                   </div>
                 </div>
 
@@ -947,13 +949,26 @@ export default function HomePage() {
 
                 {showRunNotes && (
                   <div className="mt-4 space-y-2.5 text-xs text-slate-600">
+                    {brief.run_notes.run_timestamp_utc && (
+                      <div>
+                        <span className="font-semibold text-slate-800">Timestamp (UTC):</span>{" "}
+                        {brief.run_notes.run_timestamp_utc}
+                      </div>
+                    )}
                     <div>
                       <span className="font-semibold text-slate-800">Counts:</span>{" "}
                       {brief.run_notes.raw_postings_fetched} raw fetched ·{" "}
-                      {brief.run_notes.duplicates_removed} duplicates removed ·{" "}
+                      {brief.run_notes.duplicates_removed} duplicates ·{" "}
+                      {brief.run_notes.irrelevant_removed ?? 0} irrelevant filtered ·{" "}
                       {brief.run_notes.postings_analysed} analysed ·{" "}
                       {brief.run_notes.retries_performed} retries
                     </div>
+                    {brief.run_notes.irrelevant_examples && brief.run_notes.irrelevant_examples.length > 0 && (
+                      <div>
+                        <span className="font-semibold text-slate-800">Filtered off-target titles:</span>{" "}
+                        {brief.run_notes.irrelevant_examples.join(", ")}
+                      </div>
+                    )}
                     <div>
                       <span className="font-semibold text-slate-800">
                         Confidence thresholds:

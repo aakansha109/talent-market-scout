@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -149,6 +150,9 @@ class DemandStats(BaseModel):
 
     relevant_postings: int
     total_fetched_unique: int
+    market_total_available: int | None = None
+    irrelevant_removed_count: int = 0
+    irrelevant_examples: list[str] = Field(default_factory=list)
     posted_last_7_days: int
     posted_last_14_days: int
     posted_last_30_days: int
@@ -195,17 +199,23 @@ class HiringOutlook(BaseModel):
 class RunNotes(BaseModel):
     """Full audit trail for transparency and debugging."""
 
+    run_timestamp_utc: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds")
+    )
     questions_asked: list[str] = Field(default_factory=list)
     answers_given: list[str] = Field(default_factory=list)
     raw_postings_fetched: int = 0
     duplicates_removed: int = 0
+    irrelevant_removed: int = 0
+    irrelevant_examples: list[str] = Field(default_factory=list)
+    market_total_available: int | None = None
     postings_analysed: int = 0
     retries_performed: int = 0
     broadening_steps: list[str] = Field(default_factory=list)
     confidence_thresholds_used: str = (
-        "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); "
-        "Medium: 10-24 relevant postings (and >=3 disclosed salaries for pay insights); "
-        "Low: <10 relevant postings (or <3 disclosed salaries)."
+        "Demand/Market: High >=25, Medium 10-24, Low <10; "
+        "Compensation: High >=20 disclosed, Medium 8-19 disclosed, Low <8 disclosed; "
+        "Skills (snippet lower bound): capped at Medium (>=10), Low <10."
     )
     assumptions: list[str] = Field(default_factory=list)
     api_warnings: list[str] = Field(default_factory=list)

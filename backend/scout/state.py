@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import operator
 from typing import Annotated, Any
 
 from typing_extensions import TypedDict
@@ -15,6 +14,21 @@ from backend.scout.schemas import (
     MergedAnalysis,
     SearchPlan,
 )
+
+
+RESET_BATCHES_SENTINEL = "__reset_batches__"
+
+
+def merge_batch_results(
+    left: list[BatchAnalysisResult] | None,
+    right: list[BatchAnalysisResult] | list[str] | None,
+) -> list[BatchAnalysisResult]:
+    """Resettable reducer for parallel Send batch outputs (prevents stale accumulation if a thread_id is reused)."""
+    if right is None:
+        return list(left or [])
+    if any(isinstance(x, str) and x == RESET_BATCHES_SENTINEL for x in right):
+        return [x for x in right if not isinstance(x, str)]  # type: ignore[misc]
+    return list(left or []) + list(right)  # type: ignore[arg-type]
 
 
 class ScoutState(TypedDict, total=False):
@@ -47,12 +61,13 @@ class ScoutState(TypedDict, total=False):
     postings: list[JobPosting]
     raw_postings_fetched: int
     duplicates_removed: int
+    market_total_available: int | None
     tool_calls_log: list[dict[str, Any]]
     fetch_errors: list[str]
 
     # Step 4: Parallel batch analysis via LangGraph Send API
-    # Annotated with operator.add so parallel Send workers safely append results
-    batch_analyses: Annotated[list[BatchAnalysisResult], operator.add]
+    # Uses resettable reducer so parallel Send workers safely append without stale thread leakage
+    batch_analyses: Annotated[list[BatchAnalysisResult], merge_batch_results]
     merged_analysis: MergedAnalysis | None
 
     # Step 5: Structured brief & audit notes

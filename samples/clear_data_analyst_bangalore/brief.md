@@ -1,35 +1,36 @@
 # Talent Market Brief: Data Analyst (Bangalore)
 
-**Hiring Outlook:** `Competitive` — Rapid posting turnover with 77.6% of active roles posted within the last 14 days and minimal compensation disclosure heighten competition for skilled candidates.
+**Hiring Outlook:** `Competitive` — Active posting volume (93 relevant openings, 33 within the last 7 days) combined with low salary transparency (6.5%) creates a competitive market for talent.
 
 ## Summary
-The Bangalore market for Data Analysts demonstrates active hiring velocity with 49 postings, of which 38 were published in the last 14 days. Disclosed annual compensation reflects a median of INR 1,525,000 (15.2 LPA), although compensation transparency remains low at an 8.2% disclosure rate. Employers prioritize foundational querying and scripting expertise in SQL and Python, complemented by business intelligence and emerging AI proficiencies.
+The Bangalore Data Analyst market shows steady hiring activity with 93 relevant postings analyzed out of 202 total market openings. Compensation transparency is limited at a 6.5% disclosure rate (6 postings), indicating an observed median annual salary of INR 1,525,000 (15.2 LPA) with a middle 50% range of INR 1,300,000 to INR 1,862,500. Core technical competencies are led by Power BI (mentioned in at least 8.6% of sampled snippets) and SQL (7.5%).
 
 ## Key Market Insights
-- **Demand** **[High Confidence | 49 postings]**: Bangalore exhibits strong Data Analyst recruitment activity with 49 total postings, including 19 added in the last 7 days and 38 within the last 14 days, led by employers such as Eurofins GSC IT DC and Target.
-- **Compensation** **[Medium Confidence | 4 postings]**: Disclosed annual salaries range between INR 600,000 and INR 1,950,000, with a median of INR 1,525,000 (15.2 LPA) and a middle 50% band of INR 1,237,500 to INR 1,687,500. *(Caveat: Salary metrics are derived from a low disclosure rate of 8.2% (4 of 49 postings), requiring internal benchmarking validation.)*
-- **Skills** **[High Confidence | 4 postings]**: SQL (4 postings) and Python (3 postings) are the most sought-after competencies, followed by Power BI, Data Analytics, and AI tools (2 postings each).
-- **Market Dynamics** **[High Confidence | 49 postings]**: Hiring is concentrated among Global Capability Centers (GCCs) and multinational firms, with growing convergence between traditional analytics and predictive AI/modeling workflows.
+- **Demand** **[High Confidence | 93 postings]**: Bangalore reflects active hiring with 93 relevant postings evaluated out of 202 total market openings, including 33 postings added in the last 7 days and 72 in the last 14 days.
+- **Compensation** **[Low Confidence | 6 postings]**: Observed compensation has a median of INR 1,525,000/yr (15.2 LPA) and a middle 50% range of INR 1,300,000 to INR 1,862,500/yr, spanning from a minimum of INR 600,000 to a maximum of INR 2,500,000. *(Caveat: Salary data is based on only 6 disclosed listings out of 93 (6.5% disclosure rate); disclosed compensation often skews higher and may not represent the entire market.)*
+- **Skills** **[Low Confidence | 8 postings]**: Business intelligence and query skills lead demand, with Power BI appearing in at least 8 postings (8.6%) and SQL in at least 7 postings (7.5%), followed by Python (3 postings) and SAP (3 postings). *(Caveat: Skill frequencies are derived from truncated job description excerpts and represent lower bounds; the top skill has fewer than 10 mentions.)*
+- **Market Dynamics** **[High Confidence | 93 postings]**: Employer concentration is distributed across multiple firms, led by Eurofins GSC IT DC with 6 postings, followed by MiQ (3 postings), TE Connectivity (3 postings), Smiths Detection (2 postings), and India’s first online school (2 postings).
 
 ## Evidence Snapshot
-- **Relevant postings analysed:** 49 (of 49 unique fetched)
-- **Recency:** 19 in last 7 days · 38 in last 14 days · 49 in last 30 days
-- **Pay disclosure:** 4/49 postings (8.2%)
-- **Compensation (INR, annual):** Median INR 1,525,000/yr (15.2 LPA) | Middle 50%: INR 1,237,500/yr (12.4 LPA) – INR 1,687,500/yr (16.9 LPA)
-- **Top hiring employers:** Eurofins GSC IT DC (3), Smiths Detection (2), Target (2), Euromonitor (2), India’s first online school (1)
-- **Top requested skills:** SQL (4/49, 8.2%), Python (3/49, 6.1%), Power BI (2/49, 4.1%), Data Analytics (2/49, 4.1%), AI (2/49, 4.1%), Data Science (2/49, 4.1%), DAX (1/49, 2.0%), Power Query (1/49, 2.0%)
+- **Relevant sample analysed:** 93 of 166 unique fetched (out of ~202 total live openings on Adzuna)
+- **Recency:** 33 in last 7 days · 72 in last 14 days · 93 in last 30 days
+- **Pay disclosure:** 6/93 postings (6.5%)
+- **Compensation (INR, annual):** Median INR 1,525,000/yr (15.2 LPA) | Middle 50%: INR 1,300,000/yr (13.0 LPA) – INR 1,862,500/yr (18.6 LPA)
+- **Top hiring employers (in sample):** Eurofins GSC IT DC (6), MiQ (3), TE Connectivity (3), Smiths Detection (2), India’s first online school (2)
+- **Top requested skills/certifications (lower bound from snippets):** Power BI (≥8/93, ≥8.6%), SQL (≥7/93, ≥7.5%), Python (≥3/93, ≥3.2%), SAP (≥3/93, ≥3.2%), Apache Spark (≥2/93, ≥2.2%), Databricks (≥2/93, ≥2.2%), Salesforce (≥2/93, ≥2.2%), GIS (≥2/93, ≥2.2%)
 
 ## Recommendations for Job Description & Campaign
 - **Suggested Job Title:** Data Analyst
-- **Target Salary Band:** INR 1,237,500/yr (12.4 LPA) - INR 1,687,500/yr (16.9 LPA) (middle 50%)
-- **Lead Skills:** SQL, Python, Power BI, Data Analytics, AI
-- **Positioning Tip:** Highlight explicit pay transparency and exposure to advanced analytics or AI tooling to stand out against the 91.8% of postings withholding compensation details.
+- **Target Salary Band:** INR 1,300,000/yr (13.0 LPA) - INR 1,862,500/yr (18.6 LPA) (middle 50%)
+- **Lead Skills:** Power BI, SQL, Python, SAP, Databricks, Apache Spark
+- **Positioning Tip:** Highlight explicit proficiency in Power BI and SQL alongside transparent compensation within the INR 13.0 - 18.6 LPA range to stand out among the 93.5% of listings lacking salary details.
 
 ## Run Notes & Audit Trail
-- **Postings fetched / duplicates removed / analysed:** 50 fetched / 1 duplicates removed / 49 analysed
+- **Run timestamp (UTC):** 2026-12-14T06:13:05+00:00
+- **Postings fetched / duplicates / irrelevant filtered / analysed:** 185 fetched / 19 duplicates / 73 irrelevant / 93 analysed
 - **Search retries performed:** 0
-- **Confidence thresholds:** High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 relevant postings (and >=3 disclosed salaries for pay insights); Low: <10 relevant postings (or <3 disclosed salaries).
+- **Confidence thresholds:** Demand/Market: High >=25, Medium 10-24, Low <10; Compensation: High >=20 disclosed, Medium 8-19 disclosed, Low <8 disclosed; Skills (snippet lower bound): capped at Medium (>=10), Low <10.
+- **Filtered off-target examples:** Data Analyst, Data Analyst, Data Analyst, Data Analyst, Product Owner II
 - **Clarifying Q&A:** None (request was already specific)
 - **Assumptions:**
   - Inferred output currency 'INR' from location 'Bangalore'.
-- **Technical notes:** 2 transient API/LLM warning(s) occurred during collection (details preserved in JSON run_notes).

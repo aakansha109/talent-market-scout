@@ -112,14 +112,32 @@ def test_confidence_and_grounding_clamp() -> None:
     assert compute_confidence(30) == "High"
     assert compute_confidence(15) == "Medium"
     assert compute_confidence(5) == "Low"
-    assert compute_confidence(30, is_compensation=True, disclosed_count=2) == "Low"
+    assert compute_confidence(20, is_compensation=True) == "High"
+    assert compute_confidence(10, is_compensation=True) == "Medium"
+    assert compute_confidence(5, is_compensation=True) == "Low"
+    assert compute_confidence(30, is_skills=True) == "Medium"  # skills capped at Medium due to snippet truncation
+    assert compute_confidence(4, is_skills=True) == "Low"
 
     postings = [
         JobPosting(posting_id="1", title="Analyst", company="Co", location="BLR", description="SQL", salary_mid_annual=800000.0)
     ]
-    merged = merge_batch_analyses(postings, [], target_currency="INR")
+    batch = BatchAnalysisResult(
+        batch_index=0,
+        postings_evaluated=1,
+        extractions=[
+            BatchPostingExtraction(
+                posting_id="1",
+                is_relevant=True,
+                skills=["SQL", "Data Analytics", "Data Analyst", "AI"],
+            )
+        ],
+    )
+    merged = merge_batch_analyses(postings, [batch], target_currency="INR", target_role="Data Analyst")
+    # Stoplist & role-echo skills removed
+    assert [s.skill for s in merged.top_skills] == ["SQL"]
+
     llm_out = MarketBriefOutput(
-        summary="Thin sample market brief.",
+        summary="There are 999 openings in the city.",  # Ungrounded number 999
         insights=[
             MarketInsight(dimension="demand", finding="Only 1 posting.", confidence="High", evidence_count=999),
             MarketInsight(dimension="compensation", finding="1 salary.", confidence="High", evidence_count=50),
@@ -128,27 +146,36 @@ def test_confidence_and_grounding_clamp() -> None:
         recommendations=BriefRecommendations(
             suggested_job_title="Data Analyst",
             salary_band="INR 800,000/yr",
-            top_skills_to_lead_with=["SQL"],
+            top_skills_to_lead_with=["SQL", "Data Analytics"],
             positioning_tip="Keep it clear.",
         ),
         hiring_outlook=HiringOutlook(rating="Hard to fill", reason="Thin evidence."),
     )
     grounded = enforce_grounding_on_brief(llm_out, "Data Analyst", "Bangalore", merged, RunNotes())
-    assert grounded.insights[0].confidence == "Low"
+    for ins in grounded.insights:
+        assert ins.confidence == compute_confidence(
+            ins.evidence_count,
+            is_compensation=(ins.dimension == "compensation"),
+            is_skills=(ins.dimension == "skills"),
+        )
     assert grounded.insights[0].evidence_count == 1
     assert grounded.insights[1].evidence_count == 1
-    assert grounded.insights[0].caveat is not None
-    # Deterministic salary_band overrides LLM string cleanly
+    assert grounded.insights[2].confidence == "Low"
+    assert grounded.recommendations.top_skills_to_lead_with == ["SQL"]
+    assert "999" not in grounded.summary
     assert "single disclosed posting" in grounded.recommendations.salary_band
 
 
-def test_canonicalize_skill_case_insensitivity_and_zero_evidence_preserved() -> None:
+def test_canonicalize_skill_case_insensitivity_and_non_tech_certifications() -> None:
     assert canonicalize_skill("pandas") == "Pandas"
     assert canonicalize_skill("Pandas") == "Pandas"
     assert canonicalize_skill("PyTorch") == "PyTorch"
+    assert canonicalize_skill("bls") == "BLS"
+    assert canonicalize_skill("rn") == "RN"
+    assert canonicalize_skill("Data Analytics") == ""
 
     postings = [JobPosting(posting_id="1", title="Analyst", company="Co", location="BLR", description="SQL")]
-    merged = merge_batch_analyses(postings, [], target_currency="INR")
+    merged = merge_batch_analyses(postings, [], target_currency="INR", target_role="Analyst")
     llm_out = MarketBriefOutput(
         summary="Test.",
         insights=[
@@ -165,5 +192,4 @@ def test_canonicalize_skill_case_insensitivity_and_zero_evidence_preserved() -> 
         hiring_outlook=HiringOutlook(rating="Competitive", reason="Thin."),
     )
     grounded = enforce_grounding_on_brief(llm_out, "Analyst", "BLR", merged, RunNotes())
-    # Must NOT inflate evidence_count=0 to max_relevant
-    assert grounded.insights[0].evidence_count == 0
+    assert grounded.insights[2].evidence_count == 0

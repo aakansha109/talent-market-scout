@@ -1,5 +1,5 @@
 {
-  "thread_id": "83a5788f-15a2-4a17-a9bc-4484607871b1",
+  "thread_id": "7b9bb7f2-0c94-4a81-b7ea-4d0594d8dca0",
   "input_request": {
     "role": "Data Analyst",
     "location": "Bangalore",
@@ -14,14 +14,13 @@
     "title_variants": [
       "Data Analyst",
       "Business Intelligence Analyst",
-      "BI Analyst",
-      "Data Analytics Specialist"
+      "Analytics Specialist"
     ],
     "location": "Bangalore",
     "country_code": "in",
     "date_days": 30,
-    "target_postings": 60,
-    "rationale": "Focusing on core Data Analyst and common BI variants in Bangalore to capture the high volume of analytical openings in this tech hub."
+    "target_postings": 100,
+    "rationale": "Targets core Data Analyst openings along with closely related Business Intelligence and Analytics titles to ensure robust market coverage in Bangalore's hiring market."
   },
   "tool_calls_log": [
     {
@@ -35,6 +34,63 @@
       },
       "ok": true,
       "count": 50,
+      "total_available": 202,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Business Intelligence Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 16,
+      "total_available": 16,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Analytics Specialist",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 1,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 19,
+      "total_available": 19,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 2,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 50,
+      "total_available": 202,
+      "error": null
+    },
+    {
+      "tool": "search_adzuna_jobs",
+      "args": {
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "page": 3,
+        "max_days_old": 30
+      },
+      "ok": true,
+      "count": 50,
+      "total_available": 202,
       "error": null
     }
   ],

@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     min_postings_threshold: int = 10
     max_broaden_retries: int = 2
     batch_size: int = 40
-    max_postings_cap: int = 250
+    max_postings_cap: int = 600
     adzuna_timeout_seconds: float = 15.0
 
     @property

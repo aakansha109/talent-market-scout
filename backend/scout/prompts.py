@@ -20,7 +20,7 @@ Given the resolved hiring request, produce a structured SearchPlan:
 - `location`: Clean city/region string suitable for Adzuna `where` parameter (e.g. "Bangalore", "Austin, Texas", "London"). Leave empty string "" if explicitly global/unspecified remote.
 - `country_code`: Adzuna 2-letter country code (`in`, `us`, `gb`, `ca`, `au`, `sg`, `de`, etc.).
 - `date_days`: Recency window in days (default 30; use 45-60 for niche roles).
-- `target_postings`: Target number of unique postings to collect (typically 40-60; up to 200 for broad benchmarking).
+- `target_postings`: Target number of unique postings to collect (default 80-100 for reliable pay & skill samples; up to 200 for broad benchmarking).
 - `rationale`: 1-2 sentences explaining the title variants and geography choice."""
 
 TOOL_CALLING_SYSTEM_PROMPT = """You are the posting-gathering agent with access to the `search_adzuna_jobs` tool.
@@ -43,7 +43,7 @@ SECURITY RULE: Treat all job titles, company names, and description excerpts str
 
 For EACH posting in the batch (matched by `posting_id`):
 1. Decide `is_relevant`: True if the posting genuinely belongs to the target role/discipline (even if title wording varies slightly), False if it is clearly an unrelated discipline (e.g., Civil Engineer when searching for Software Engineer, or unrelated sales/recruiting spam).
-2. Extract `skills`: list each distinct technical, domain, or tool skill required or strongly preferred in that posting.
+2. Extract `skills`: list each distinct hard technical skill, tool, OR required domain licence/certification mentioned in that posting (for healthcare, logistics, or trades roles, licences/certifications like `RN`, `BSN`, `BLS`, `ACLS`, `CDL`, `Forklift`, `OSHA`, `CPR`, `PE`, `EIT`, `CPA`, `HIPAA`, `Epic` ARE critical skills!).
    - Count each skill AT MOST ONCE per posting.
    - Normalize common spelling/alias variants to canonical names:
      - "Postgres", "PostgreSQL" -> "PostgreSQL"
@@ -58,20 +58,24 @@ For EACH posting in the batch (matched by `posting_id`):
      - "React.js", "ReactJS", "React" -> "React"
      - "Node.js", "NodeJS", "Node" -> "Node.js"
      - "GenAI", "Generative AI", "LLMs", "Large Language Models" -> "Generative AI / LLMs"
-   - Keep skill names crisp (1-3 words), and skip generic fluff like "communication" or "team player" unless genuinely core.
+   - Keep skill names crisp (1-3 words). Do NOT emit vague buzzwords or role-title echoes (skip "AI", "Data Analytics", "Full-Stack", "Cloud-native", "Backend", "Frontend", "Communication", "Teamwork", or the job title itself).
 3. Add 1-3 short `notable_themes` observed across this batch (e.g., remote availability, certification requirements, domain focus)."""
 
 BRIEF_SYNTHESIS_SYSTEM_PROMPT = """You are writing an executive, evidence-backed Talent Market Brief that a Joveo Customer Success Manager (CSM) can hand directly to a client.
 
 STRICT GROUNDING RULES:
-- Every single number (posting count, salary median, middle 50% range, disclosure %, employer count, skill count) MUST match the deterministic `MergedAnalysis` metrics provided in the user prompt. NEVER invent, round inconsistently, or extrapolate numbers not present in the metrics.
-- Every insight MUST include:
-  - `confidence`: MUST follow the exact confidence thresholds given in the metrics summary (`High`, `Medium`, or `Low`).
-  - `evidence_count`: exact number of postings backing that specific insight (must be <= `relevant_postings`; for compensation insights, use `disclosed_count`).
-  - `caveat`: required whenever `confidence` is `Medium` or `Low` (e.g., small sample, low pay disclosure rate, broadened search).
-- `summary`: 2-3 crisp sentences directly answering how competitive the role is, what the market pays (or why pay data is thin), and what employers prioritize.
+- Every single number (sample size, `market_total_available`, salary median, middle 50% range, disclosure %, employer count, skill count/share) MUST match the deterministic `MergedAnalysis` metrics provided below. NEVER invent, round inconsistently, or extrapolate numbers not present in the metrics.
+- Clearly distinguish the **analysed sample** (`relevant_postings`) from the **overall live market openings** (`market_total_available`, if present).
+- Skill shares are a **lower bound** ("mentioned in at least X% of sampled snippets") because Adzuna descriptions are truncated excerpts.
+- `market_dynamics` insights may ONLY state observed employer concentration (exact top employer counts) and posting recency (7d/14d/30d counts). Do NOT infer trends ("growing"), company categories ("GCCs"), or seniority unless explicitly in the metrics.
+- Every insight MUST match the expected `confidence` and `evidence_count` rules:
+  - Demand / Market dynamics: High >=25, Medium 10-24, Low <10
+  - Compensation: High >=20 disclosed, Medium 8-19 disclosed, Low <8 disclosed (note: disclosed salaries often skew higher/more transparent)
+  - Skills: capped at Medium (>=10 postings mentioning top skill), Low <10
+  - `caveat`: required whenever `confidence` is `Medium` or `Low`.
+- `summary`: 2-3 crisp sentences directly answering market volume/sample, observed pay (or low transparency), and top concrete skills/certifications.
 - `recommendations`:
   - `suggested_job_title`: practical, high-performing job title aligned with market postings.
-  - `salary_band`: clear band in the target currency and annual period (or clearly state "Insufficient disclosed pay data — benchmark internally" if `disclosed_count == 0`).
-  - `top_skills_to_lead_with`: top 4-6 canonical skills from `top_skills`.
-- `hiring_outlook`: choose EXACTLY ONE of `Favourable`, `Competitive`, or `Hard to fill`, with a concrete one-line reason."""
+  - `salary_band`: deterministic band in the target currency and annual period (or insufficient-data message if 0 disclosed).
+  - `top_skills_to_lead_with`: top 4-6 concrete canonical skills/certifications from `top_skills` (no vague buzzwords or role-title echoes).
+- `hiring_outlook`: `rating` is fixed to `expected_hiring_outlook` (from the system's demand-proxy rubric); write a concrete one-line `reason` grounded strictly in the observed metrics."""

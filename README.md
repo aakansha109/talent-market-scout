@@ -13,9 +13,9 @@ A human-in-the-loop (HITL) AI agent built with **LangGraph**, **LangChain**, **G
 
 ## Confidence Tag Thresholds
 
-- **High:** `>= 25` relevant postings (and `>= 5` non-predicted disclosed salaries for compensation insights)
-- **Medium:** `10–24` relevant postings (and `>= 3` disclosed salaries for compensation insights)
-- **Low:** `< 10` relevant postings (or `< 3` disclosed salaries)
+- **Demand & Market Dynamics:** `High` `>= 25` postings · `Medium` `10–24` · `Low` `< 10`
+- **Compensation:** `High` `>= 20` non-predicted disclosed salaries · `Medium` `8–19` · `Low` `< 8` (note: disclosed pay often skews toward transparent employers)
+- **Skills (lower bound from snippets):** Capped at `Medium` (`>= 10` postings mentioning the top skill) and `Low` (`< 10`), because Adzuna returns truncated description excerpts.
 
 ## Setup & Running Locally
 

@@ -18,6 +18,7 @@ from backend.scout.analytics import (
     build_deterministic_fallback_brief,
     canonicalize_skill,
     compute_confidence,
+    compute_hiring_outlook_rating,
     enforce_grounding_on_brief,
     format_currency,
     merge_batch_analyses,
@@ -44,9 +45,10 @@ from backend.scout.schemas import (
     RunNotes,
     SearchPlan,
 )
-from backend.scout.state import BatchWorkerState, ScoutState
+from backend.scout.state import RESET_BATCHES_SENTINEL, BatchWorkerState, ScoutState
 from backend.scout.tools import (
     COUNTRY_CURRENCY,
+    FX_RATES_AS_OF,
     SUPPORTED_CURRENCIES,
     deduplicate_postings,
     normalize_country_code,
@@ -56,12 +58,15 @@ from backend.scout.tools import (
 
 logger = logging.getLogger(__name__)
 
-# Lightweight regex fallback for skill extraction if LLM batch worker fails
+# Lightweight regex fallback for skill/certification extraction if LLM batch worker fails
 FALLBACK_SKILL_KEYWORDS = [
     "Python", "SQL", "PostgreSQL", "MySQL", "Excel", "Tableau", "Power BI", "Looker",
     "R", "SAS", "Spark", "Snowflake", "BigQuery", "AWS", "GCP", "Azure", "Docker",
     "Kubernetes", "TypeScript", "JavaScript", "React", "Next.js", "FastAPI", "Django",
     "Git", "CI/CD", "PyTorch", "TensorFlow", "Scikit-learn", "Pandas", "ETL",
+    # Healthcare, logistics, and trades certifications / licences
+    "RN", "BSN", "BLS", "ACLS", "CNA", "LPN", "CPR", "CDL", "Forklift", "OSHA",
+    "PE", "EIT", "CPA", "PMP", "HIPAA", "Epic", "AutoCAD", "PLC", "CNC", "HVAC",
 ]
 
 
@@ -207,8 +212,9 @@ def intake_node(state: ScoutState, store: BaseStore | None = None) -> dict[str, 
         "postings": [],
         "raw_postings_fetched": 0,
         "duplicates_removed": 0,
+        "market_total_available": None,
         "tool_calls_log": [],
-        "batch_analyses": [],
+        "batch_analyses": [RESET_BATCHES_SENTINEL],
     }
 
 
@@ -513,29 +519,27 @@ def fetch_postings_node(state: ScoutState) -> dict[str, Any]:
                 }
             )
 
-    # Ensure enough budget to run all planned title variants without silently dropping later variants
-    max_calls = max(len(plan.title_variants) + 1, min(8, (plan.target_postings // 40) + 2))
-    tool_calls_to_run = tool_calls_to_run[:max_calls]
+    # Ensure ALL planned title_variants are covered on page 1 (never silently drop variants the LLM skipped)
+    seen_queries: set[tuple[str, str, str, int]] = set()
+    normalized_calls: list[dict[str, Any]] = []
 
-    newly_fetched: list[JobPosting] = []
-    for args in tool_calls_to_run:
-        what = str(args.get("what") or plan.title_variants[0])
-        where = str(args.get("where") if args.get("where") is not None else plan.location)
-        country = normalize_country_code(str(args.get("country") or ""), default=plan.country_code)
+    def _normalize_call(raw_args: dict[str, Any]) -> tuple[dict[str, Any], tuple[str, str, str, int]]:
+        what = str(raw_args.get("what") or plan.title_variants[0]).strip()
+        where = str(raw_args.get("where") if raw_args.get("where") is not None else plan.location).strip()
+        country = normalize_country_code(str(raw_args.get("country") or ""), default=plan.country_code)
         try:
-            page = max(1, int(args.get("page") or 1))
+            page = max(1, int(raw_args.get("page") or 1))
         except (TypeError, ValueError):
             page = 1
         try:
-            rpp = min(50, max(1, int(args.get("results_per_page") or 50)))
+            rpp = min(50, max(1, int(raw_args.get("results_per_page") or 50)))
         except (TypeError, ValueError):
             rpp = 50
         try:
-            days = min(90, max(1, int(args.get("max_days_old") or plan.date_days)))
+            days = min(90, max(1, int(raw_args.get("max_days_old") or plan.date_days)))
         except (TypeError, ValueError):
             days = plan.date_days
-
-        tool_args = {
+        call_dict = {
             "what": what,
             "where": where,
             "country": country,
@@ -544,26 +548,97 @@ def fetch_postings_node(state: ScoutState) -> dict[str, Any]:
             "max_days_old": days,
             "target_currency": target_currency,
         }
-        res = search_adzuna_jobs.invoke(tool_args)
+        return call_dict, (what.lower(), where.lower(), country.lower(), page)
+
+    for raw_args in tool_calls_to_run:
+        call_dict, sig = _normalize_call(raw_args)
+        if sig not in seen_queries:
+            seen_queries.add(sig)
+            normalized_calls.append(call_dict)
+
+    for variant in plan.title_variants:
+        call_dict, sig = _normalize_call({"what": variant, "page": 1})
+        if sig not in seen_queries:
+            seen_queries.add(sig)
+            normalized_calls.append(call_dict)
+
+    max_calls = max(len(plan.title_variants) + 2, min(10, (plan.target_postings // 25) + 3))
+    newly_fetched: list[JobPosting] = []
+    market_total_available: int | None = state.get("market_total_available")
+    full_page_variants: list[dict[str, Any]] = []
+    aborted = False
+
+    def _run_call(call_dict: dict[str, Any]) -> bool:
+        nonlocal market_total_available, aborted
+        res = search_adzuna_jobs.invoke(call_dict)
         tool_logs.append(
             {
                 "tool": "search_adzuna_jobs",
-                "args": {"what": what, "where": where, "country": country, "page": page, "max_days_old": days},
+                "args": {
+                    "what": call_dict["what"],
+                    "where": call_dict["where"],
+                    "country": call_dict["country"],
+                    "page": call_dict["page"],
+                    "max_days_old": call_dict["max_days_old"],
+                },
                 "ok": res.get("ok"),
                 "count": res.get("count", 0),
+                "total_available": res.get("total_available"),
                 "error": redact_secrets(str(res["error"])) if res.get("error") else None,
             }
         )
         if not res.get("ok") and res.get("error"):
             warnings.append(redact_secrets(str(res["error"])))
             if res.get("status_code") in (401, 403, 429) or "Missing ADZUNA" in str(res["error"]):
-                break
-        for item in res.get("results") or []:
+                aborted = True
+                return False
+        if res.get("ok") and res.get("total_available") is not None:
+            avail = int(res["total_available"])
+            market_total_available = max(market_total_available or 0, avail)
+        items = res.get("results") or []
+        for item in items:
             newly_fetched.append(JobPosting.model_validate(item))
+        if res.get("ok") and len(items) >= call_dict["results_per_page"]:
+            full_page_variants.append(call_dict)
+        return True
 
+    calls_executed = 0
+    for call_dict in normalized_calls:
+        if calls_executed >= max_calls or aborted:
+            break
+        calls_executed += 1
+        _run_call(call_dict)
+
+    # Paginate primary/full-page variants if we haven't reached target_postings yet
     combined = existing_postings + newly_fetched
     unique_postings, dupes_removed = deduplicate_postings(combined)
     unique_postings = _mark_candidate_relevance(unique_postings, resolved.role)
+    relevant_count = sum(1 for p in unique_postings if p.is_relevant_candidate)
+
+    page_cursor = 2
+    while (
+        relevant_count < plan.target_postings
+        and full_page_variants
+        and calls_executed < max_calls
+        and not aborted
+        and page_cursor <= 4
+    ):
+        next_round = list(full_page_variants)
+        full_page_variants = []
+        for base_call in next_round:
+            if relevant_count >= plan.target_postings or calls_executed >= max_calls or aborted:
+                break
+            next_call, sig = _normalize_call({**base_call, "page": page_cursor})
+            if sig in seen_queries:
+                continue
+            seen_queries.add(sig)
+            calls_executed += 1
+            _run_call(next_call)
+        combined = existing_postings + newly_fetched
+        unique_postings, dupes_removed = deduplicate_postings(combined)
+        unique_postings = _mark_candidate_relevance(unique_postings, resolved.role)
+        relevant_count = sum(1 for p in unique_postings if p.is_relevant_candidate)
+        page_cursor += 1
 
     settings = get_settings()
     if len(unique_postings) > settings.max_postings_cap:
@@ -576,6 +651,7 @@ def fetch_postings_node(state: ScoutState) -> dict[str, Any]:
         "postings": unique_postings,
         "raw_postings_fetched": raw_total,
         "duplicates_removed": total_dupes,
+        "market_total_available": market_total_available,
         "tool_calls_log": tool_logs,
         "fetch_errors": warnings,
     }
@@ -765,6 +841,8 @@ def merge_analysis_node(state: ScoutState) -> dict[str, Any]:
         postings=postings,
         batch_analyses=batch_results,
         target_currency=target_currency,
+        target_role=resolved.role,
+        market_total_available=state.get("market_total_available"),
     )
     return {"merged_analysis": merged}
 
@@ -802,7 +880,8 @@ def write_brief_node(state: ScoutState) -> dict[str, Any]:
     )
     if fx_count > 0:
         assumptions.append(
-            f"Converted {fx_count} relevant posting salary range(s) into {merged.compensation.currency} using documented static reference FX rates."
+            f"Converted {fx_count} relevant posting salary range(s) into {merged.compensation.currency} "
+            f"using static reference FX rates (as of {FX_RATES_AS_OF})."
         )
 
     warnings = list(state.get("fetch_errors") or [])
@@ -815,6 +894,9 @@ def write_brief_node(state: ScoutState) -> dict[str, Any]:
         answers_given=answers_list,
         raw_postings_fetched=state.get("raw_postings_fetched") or len(state.get("postings") or []),
         duplicates_removed=state.get("duplicates_removed") or 0,
+        irrelevant_removed=merged.demand.irrelevant_removed_count,
+        irrelevant_examples=merged.demand.irrelevant_examples,
+        market_total_available=merged.demand.market_total_available,
         postings_analysed=merged.demand.relevant_postings,
         retries_performed=state.get("retry_count") or 0,
         broadening_steps=list(state.get("broadening_notes") or []),
@@ -832,6 +914,7 @@ def write_brief_node(state: ScoutState) -> dict[str, Any]:
     else:
         d = merged.demand
         c = merged.compensation
+        top_skill_count = merged.top_skills[0].posting_count if merged.top_skills else 0
         metrics_payload = {
             "role": resolved.role,
             "location": resolved.location,
@@ -843,11 +926,9 @@ def write_brief_node(state: ScoutState) -> dict[str, Any]:
                 "formatted_p75": format_currency(c.p75_salary, c.currency),
             },
             "expected_demand_confidence": compute_confidence(d.relevant_postings),
-            "expected_compensation_confidence": compute_confidence(
-                d.relevant_postings,
-                is_compensation=True,
-                disclosed_count=c.disclosed_count,
-            ),
+            "expected_compensation_confidence": compute_confidence(c.disclosed_count, is_compensation=True),
+            "expected_skills_confidence": compute_confidence(top_skill_count, is_skills=True),
+            "expected_hiring_outlook": compute_hiring_outlook_rating(merged, retries_performed=run_notes.retries_performed),
             "top_skills": [s.model_dump() for s in merged.top_skills],
             "themes": merged.themes,
             "broadening_steps": run_notes.broadening_steps,

@@ -1,38 +1,39 @@
 # Talent Market Brief: Software Engineer (Austin, TX)
 
-**Hiring Outlook:** `Competitive` — Recent hiring velocity is elevated with 29 of 49 postings published within the past week, driven by top tech employers targeting seasoned backend engineering talent.
+**Hiring Outlook:** `Hard to fill` — High demand volume (1,084 available openings) combined with low salary transparency (15.2%) and strong competition from major employers creates significant hiring friction.
 
 ## Summary
-The Austin, TX market for Software Engineers is highly competitive, evidenced by 49 active postings with 29 added in the last 7 days alone. Disclosed compensation shows an annual median of $188,000 with a middle 50% range of $150,000 to $200,000 across the 10.2% of roles reporting salary. Employers prioritize core systems and backend programming capabilities, led by C++, Java, and Python.
+The Austin, TX market shows robust hiring activity for Software Engineers, with 138 analysed relevant postings out of 1,084 total available market openings. Compensation transparency is limited at 15.2% disclosure (21 postings), indicating a median annual salary of $169,050 with a middle 50% range of $135,000 to $188,000. Core technical demand is led by Java (present in at least 9.4% of sampled snippets), alongside Python, C++, React, and .NET.
 
 ## Key Market Insights
-- **Demand** **[High Confidence | 49 postings]**: Hiring momentum is brisk with 49 active postings in the last 30 days, 29 of which were posted in the past 7 days, led by major enterprise hirers like Elastic with 12 postings.
-- **Compensation** **[High Confidence | 5 postings]**: Disclosed annual salaries range from $135,000 to $230,000, with a median of $188,000 and a 25th-to-75th percentile band between $150,000 and $200,000.
-- **Skills** **[High Confidence | 49 postings]**: Backend languages dominate technical prerequisites, with C++ appearing in 5 postings (10.2%), followed closely by Java and Python appearing in 4 postings each (8.2%).
-- **Market Dynamics** **[High Confidence | 49 postings]**: Hiring concentration is notable among top enterprise players, with Elastic accounting for 12 postings and Oracle Corporation and Procore each posting 3 roles.
+- **Demand** **[High Confidence | 138 postings]**: Market demand is active with 138 relevant postings analysed out of 1,084 total available live openings in Austin, TX, with 68 posted in the last 7 days and 97 in the last 14 days.
+- **Compensation** **[High Confidence | 21 postings]**: Disclosed annual salaries report a median of $169,050 with the middle 50% spanning $135,000 to $188,000 across 21 disclosing postings (15.2% disclosure rate).
+- **Skills** **[Medium Confidence | 13 postings]**: Java is the most cited concrete skill, appearing in at least 9.4% of analysed postings (13 postings), followed by C++, Python, React, and .NET (each appearing in at least 4.3% or 6 postings). *(Caveat: Skill frequencies represent a lower bound derived from truncated job description snippets; top individual skill count is 13.)*
+- **Market Dynamics** **[High Confidence | 138 postings]**: Hiring is distributed across major tech and enterprise employers, led by Elastic (12 postings), Charles Schwab (10 postings), Oracle (9 postings), Oracle Corporation (7 postings), and Capital One (6 postings).
 
 ## Evidence Snapshot
-- **Relevant postings analysed:** 49 (of 49 unique fetched)
-- **Recency:** 29 in last 7 days · 42 in last 14 days · 49 in last 30 days
-- **Pay disclosure:** 5/49 postings (10.2%)
-- **Compensation (USD, annual):** Median $188,000/yr | Middle 50%: $150,000/yr – $200,000/yr
-- **Top hiring employers:** Elastic (12), Oracle Corporation (3), Procore (3), IBM (2), Jobot (2)
-- **Top requested skills:** C++ (5/49, 10.2%), Java (4/49, 8.2%), Python (4/49, 8.2%), Linux (3/49, 6.1%), TypeScript (2/49, 4.1%), Google Cloud (GCP) (2/49, 4.1%), Rust (1/49, 2.0%), Ruby (1/49, 2.0%)
+- **Relevant sample analysed:** 138 of 138 unique fetched (out of ~1,084 total live openings on Adzuna)
+- **Recency:** 68 in last 7 days · 97 in last 14 days · 138 in last 30 days
+- **Pay disclosure:** 21/138 postings (15.2%)
+- **Compensation (USD, annual):** Median $169,050/yr | Middle 50%: $135,000/yr – $188,000/yr
+- **Top hiring employers (in sample):** Elastic (12), Charles Schwab (10), Oracle (9), Oracle Corporation (7), Capital One (6)
+- **Top requested skills/certifications (lower bound from snippets):** Java (≥13/138, ≥9.4%), C++ (≥6/138, ≥4.3%), Python (≥6/138, ≥4.3%), React (≥6/138, ≥4.3%), .NET (≥6/138, ≥4.3%), TypeScript (≥5/138, ≥3.6%), Google Cloud (GCP) (≥5/138, ≥3.6%), Generative AI / LLMs (≥5/138, ≥3.6%)
 
 ## Recommendations for Job Description & Campaign
 - **Suggested Job Title:** Software Engineer
-- **Target Salary Band:** $150,000/yr - $200,000/yr (middle 50%)
-- **Lead Skills:** C++, Java, Python, Linux, TypeScript, Google Cloud (GCP)
-- **Positioning Tip:** Highlight transparent annual compensation within the $150,000 - $200,000 range to stand out against the 89.8% of Austin listings that omit salary details.
+- **Target Salary Band:** $135,000/yr - $188,000/yr (middle 50%)
+- **Lead Skills:** Java, Python, C++, React, .NET, TypeScript
+- **Positioning Tip:** Clearly state a competitive salary within the $135,000 - $188,000 USD range in the job title header to stand out against the 84.8% of postings withholding compensation.
 
 ## Run Notes & Audit Trail
-- **Postings fetched / duplicates removed / analysed:** 50 fetched / 1 duplicates removed / 49 analysed
+- **Run timestamp (UTC):** 2026-12-14T06:15:04+00:00
+- **Postings fetched / duplicates / irrelevant filtered / analysed:** 150 fetched / 12 duplicates / 0 irrelevant / 138 analysed
 - **Search retries performed:** 0
-- **Confidence thresholds:** High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 relevant postings (and >=3 disclosed salaries for pay insights); Low: <10 relevant postings (or <3 disclosed salaries).
+- **Confidence thresholds:** Demand/Market: High >=25, Medium 10-24, Low <10; Compensation: High >=20 disclosed, Medium 8-19 disclosed, Low <8 disclosed; Skills (snippet lower bound): capped at Medium (>=10), Low <10.
 - **Clarifying Q&A:**
-  - Q: What specific engineering discipline are you looking for (e.g., Software, Mechanical, DevOps)? → A: Software
-  - Q: Which city or metro area in Texas should we target, or is the role remote anywhere in Texas? → A: Austin, TX (hybrid)
+  - Q: What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)? → A: Software
+  - Q: Do you have a specific city in Texas in mind, or is this role open to remote candidates across the state? → A: Austin, TX (hybrid)
 - **Assumptions:**
   - Inferred output currency 'USD' from location 'Texas'.
-  - Excluded 44 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only.
-- **Technical notes:** 1 transient API/LLM warning(s) occurred during collection (details preserved in JSON run_notes).
+  - Assumed 'Software' answer implies Software Engineer role.
+  - Excluded 117 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only.

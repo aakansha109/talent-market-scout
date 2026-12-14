@@ -18,24 +18,24 @@ broaden_search ◀────(too few relevant & retry < 2)──────�
 ```
 
 **Design choices:**
-- **Deterministic math vs. LLM reasoning:** LLMs judge ambiguity, generate title variants, canonicalize messy skill names, and synthesize prose, while Python (`backend/scout/analytics.py`) deterministically computes demand, recency, pay disclosure %, median, and P25–P75 IQR. `enforce_grounding_on_brief` clamps `evidence_count` and `confidence` and builds `recommendations.salary_band` deterministically.
-- **Model tiering & resilience:** `gemini-3.5-flash-lite` handles clarity checks and parallel `Send` batch extraction (40 postings/worker for >200-posting runs), while `gemini-3.8-flash` handles planning and synthesis, with cross-model fallback (`backend/scout/llm.py`) and explicit secret redaction (`backend/scout/tools.py`).
+- **Deterministic math & rubric vs. LLM reasoning:** LLMs judge ambiguity, generate title variants, extract/canonicalize skills and licences (`RN`, `BLS`, `Forklift`, `SQL`), and write prose, while Python (`backend/scout/analytics.py`) computes demand, recency, pay disclosure %, median, and P25–P75 IQR. `enforce_grounding_on_brief` overwrites `evidence_count`, `confidence` (per insight's own count; stricter 20+/8+ thresholds for pay; snippet-capped at `Medium` for skills), `salary_band`, and `hiring_outlook.rating`, and verifies every prose number against `MergedAnalysis`.
+- **Scaling & state safety:** `fetch_postings_node` ensures all `title_variants` run and paginates until `target_postings`. `route_after_fetch` fans out 40-posting chunks via `Send("analyse_batch", ...)` into a resettable reducer (`merge_batch_results`, avoiding stale accumulation if a `thread_id` is ever reused). `gemini-3.5-flash-lite` runs clarity/batch workers and `gemini-3.8-flash` runs planning/synthesis, with cross-model fallback and URL secret redaction.
 
 ## 2. Human-in-the-Loop (HITL)
 
-Persisted via `MemorySaver` on `thread_id` and exposed in both CLI and FastAPI/Next.js:
-1. **Clarification (`clarify_node`):** Fires on ambiguous requests (e.g., `"Engineer, Texas"`), asks 1–3 targeted questions via `interrupt()`, and resumes via `Command(resume=...)`. Only explicit user-provided preferences (currency/work mode) are saved to LangGraph `InMemoryStore`.
-2. **Plan Approval (`approve_plan_node`):** Lets a CSM approve, edit (with safe bounds clamping), or reject the `SearchPlan` before calling Adzuna.
+Persisted via `MemorySaver` on `thread_id` and exposed in CLI and FastAPI/Next.js:
+1. **Clarification (`clarify_node`):** Fires on ambiguous requests (e.g., `"Engineer, Texas"`), pauses via `interrupt()`, and resumes via `Command(resume=...)`. Only explicit user-chosen preferences (currency/work mode) persist in LangGraph `InMemoryStore`.
+2. **Plan Approval (`approve_plan_node`):** Optional 2nd pause (off by default in UI so clear requests run straight through) to approve, edit, or cancel the `SearchPlan`.
 
 ## 3. Failure Modes
 
-- **Truncated Adzuna excerpts:** Adzuna returns ~500-character snippets, under-counting skills mentioned later in full job descriptions.
-- **Pre-filter vs. deep LLM filter:** `route_after_fetch` uses lightweight keyword matching before branching; subtle semantic mismatches are caught later in `analyse_batch` without triggering another retry.
-- **Unchecked narrative numbers & non-determinism:** Numbers inside LLM narrative prose (`summary`, `finding`) are prompt-constrained rather than regex-rewritten, and we omit custom `temperature` overrides (using Gemini's default sampling) so clarity routing can vary slightly across runs.
-- **Salary heuristics & in-memory state:** Period inference (hourly/monthly/annual) and static FX rates are approximate; `MemorySaver`/`InMemoryStore` clear on server restart (so demos run `uvicorn` without `--reload`).
+- **Demand-proxy outlook (no supply data):** Adzuna shows open demand, not candidate supply; `HiringOutlook` is explicitly a demand-side proxy.
+- **Truncated Adzuna excerpts:** ~500-char snippets under-count secondary skills, so skill shares are reported as lower bounds and capped at `Medium` confidence.
+- **Dedupe trade-off:** Deduplicating by `(title, company, location)` removes cross-board duplicates but can collapse legitimate repeat openings at the same employer/location.
+- **Salary heuristics & in-memory state:** Period detection (hourly/monthly/annual) and static FX rates (as of `2026-12-13`) are approximate; `MemorySaver`/`InMemoryStore` clear on server restart (omit `--reload` in demos).
 
 ## 4. What's Next
 
 1. **Postgres persistence (`PostgresSaver` + `PostgresStore`)**, API auth + per-user rate limiting, and query caching.
-2. **Post-batch retry loop**, full-description enrichment, live FX rates, and regex verification on narrative numbers.
-3. **Expanded live LLM-as-a-judge CI** across 30+ role/geography pairs tracking routing, grounding, and token cost.
+2. **Post-batch retry loop**, full-description enrichment, live FX rates, and candidate-supply benchmarks.
+3. **Expanded live LLM-as-a-judge CI** across 30+ tech and non-tech roles (e.g. `Registered Nurse`, warehouse, trades).

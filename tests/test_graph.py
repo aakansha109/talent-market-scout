@@ -245,10 +245,10 @@ def test_ambiguous_request_pauses_and_resumes_both_hitl_gates(monkeypatch) -> No
     assert stored is None
 
 
-def test_large_postings_fanout_over_200_with_send(monkeypatch) -> None:
-    _patch_llm_and_tools(monkeypatch, postings_count=215, ambiguous=False)
+def test_large_postings_fanout_500_with_send(monkeypatch) -> None:
+    _patch_llm_and_tools(monkeypatch, postings_count=500, ambiguous=False)
     graph = build_scout_graph(checkpointer=MemorySaver(), store=InMemoryStore())
-    config = {"configurable": {"thread_id": "t-215"}}
+    config = {"configurable": {"thread_id": "t-500"}}
 
     graph.invoke(
         {
@@ -259,10 +259,55 @@ def test_large_postings_fanout_over_200_with_send(monkeypatch) -> None:
         config=config,
     )
     snap = graph.get_state(config)
-    # 215 postings / batch_size 40 = 6 parallel Send batches
-    assert len(snap.values["batch_analyses"]) == 6
-    assert snap.values["brief"].metrics.demand.relevant_postings == 215
+    # 500 postings / batch_size 40 = 13 parallel Send batches
+    assert len(snap.values["batch_analyses"]) == 13
+    assert snap.values["brief"].metrics.demand.relevant_postings == 500
     assert snap.values["brief"].insights[0].confidence == "High"
+
+
+def test_fetch_covers_all_title_variants_and_paginates(monkeypatch) -> None:
+    _patch_llm_and_tools(monkeypatch, postings_count=50, ambiguous=False)
+    calls_seen: list[tuple[str, int]] = []
+
+    def fake_fetch(**kwargs):
+        what = kwargs["what"]
+        page = kwargs["page"]
+        calls_seen.append((what, page))
+        # Each page returns 25 unique items across 2 variants to test both variant coverage & pagination
+        cur = "INR"
+        items = [
+            {
+                "posting_id": f"{what}-p{page}-{i}",
+                "title": f"Data Analyst {i}",
+                "company": f"Co {i}",
+                "location": "Bangalore",
+                "description": "SQL Python",
+                "days_old": 5,
+                "salary_mid_annual": 1200000.0,
+                "salary_is_predicted": False,
+                "salary_currency": cur,
+            }
+            for i in range(50)
+        ]
+        return {"ok": True, "error": None, "total_available": 420, "count": 50, "results": items}
+
+    monkeypatch.setattr("backend.scout.tools.fetch_adzuna_page", fake_fetch)
+    graph = build_scout_graph(checkpointer=MemorySaver(), store=InMemoryStore())
+    cfg = {"configurable": {"thread_id": "t-variants-pages"}}
+    graph.invoke(
+        {
+            "user_id": "csm_pages",
+            "raw_request": HiringRequest(role="Data Analyst", location="Bangalore"),
+            "require_plan_approval": False,
+        },
+        config=cfg,
+    )
+    snap = graph.get_state(cfg)
+    called_titles = {w for w, _ in calls_seen}
+    # Both title variants from SearchPlan must be queried even though mocked LLM emitted only 1 call
+    assert "Data Analyst" in called_titles
+    assert "BI Analyst" in called_titles
+    assert snap.values["brief"].metrics.demand.market_total_available == 420
 
 
 def test_broaden_retries_max_twice_on_thin_results(monkeypatch) -> None:

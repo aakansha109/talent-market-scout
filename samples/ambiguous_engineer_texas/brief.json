@@ -2,61 +2,64 @@
   "role": "Software Engineer",
   "location": "Austin, TX",
   "currency": "USD",
-  "summary": "The Austin, TX market for Software Engineers is highly competitive, evidenced by 49 active postings with 29 added in the last 7 days alone. Disclosed compensation shows an annual median of $188,000 with a middle 50% range of $150,000 to $200,000 across the 10.2% of roles reporting salary. Employers prioritize core systems and backend programming capabilities, led by C++, Java, and Python.",
+  "summary": "The Austin, TX market shows robust hiring activity for Software Engineers, with 138 analysed relevant postings out of 1,084 total available market openings. Compensation transparency is limited at 15.2% disclosure (21 postings), indicating a median annual salary of $169,050 with a middle 50% range of $135,000 to $188,000. Core technical demand is led by Java (present in at least 9.4% of sampled snippets), alongside Python, C++, React, and .NET.",
   "insights": [
     {
       "dimension": "demand",
-      "finding": "Hiring momentum is brisk with 49 active postings in the last 30 days, 29 of which were posted in the past 7 days, led by major enterprise hirers like Elastic with 12 postings.",
+      "finding": "Market demand is active with 138 relevant postings analysed out of 1,084 total available live openings in Austin, TX, with 68 posted in the last 7 days and 97 in the last 14 days.",
       "confidence": "High",
-      "evidence_count": 49,
+      "evidence_count": 138,
       "caveat": null
     },
     {
       "dimension": "compensation",
-      "finding": "Disclosed annual salaries range from $135,000 to $230,000, with a median of $188,000 and a 25th-to-75th percentile band between $150,000 and $200,000.",
+      "finding": "Disclosed annual salaries report a median of $169,050 with the middle 50% spanning $135,000 to $188,000 across 21 disclosing postings (15.2% disclosure rate).",
       "confidence": "High",
-      "evidence_count": 5,
+      "evidence_count": 21,
       "caveat": null
     },
     {
       "dimension": "skills",
-      "finding": "Backend languages dominate technical prerequisites, with C++ appearing in 5 postings (10.2%), followed closely by Java and Python appearing in 4 postings each (8.2%).",
-      "confidence": "High",
-      "evidence_count": 49,
-      "caveat": null
+      "finding": "Java is the most cited concrete skill, appearing in at least 9.4% of analysed postings (13 postings), followed by C++, Python, React, and .NET (each appearing in at least 4.3% or 6 postings).",
+      "confidence": "Medium",
+      "evidence_count": 13,
+      "caveat": "Skill frequencies represent a lower bound derived from truncated job description snippets; top individual skill count is 13."
     },
     {
       "dimension": "market_dynamics",
-      "finding": "Hiring concentration is notable among top enterprise players, with Elastic accounting for 12 postings and Oracle Corporation and Procore each posting 3 roles.",
+      "finding": "Hiring is distributed across major tech and enterprise employers, led by Elastic (12 postings), Charles Schwab (10 postings), Oracle (9 postings), Oracle Corporation (7 postings), and Capital One (6 postings).",
       "confidence": "High",
-      "evidence_count": 49,
+      "evidence_count": 138,
       "caveat": null
     }
   ],
   "recommendations": {
     "suggested_job_title": "Software Engineer",
-    "salary_band": "$150,000/yr - $200,000/yr (middle 50%)",
+    "salary_band": "$135,000/yr - $188,000/yr (middle 50%)",
     "top_skills_to_lead_with": [
-      "C++",
       "Java",
       "Python",
-      "Linux",
-      "TypeScript",
-      "Google Cloud (GCP)"
+      "C++",
+      "React",
+      ".NET",
+      "TypeScript"
     ],
-    "positioning_tip": "Highlight transparent annual compensation within the $150,000 - $200,000 range to stand out against the 89.8% of Austin listings that omit salary details."
+    "positioning_tip": "Clearly state a competitive salary within the $135,000 - $188,000 USD range in the job title header to stand out against the 84.8% of postings withholding compensation."
   },
   "hiring_outlook": {
-    "rating": "Competitive",
-    "reason": "Recent hiring velocity is elevated with 29 of 49 postings published within the past week, driven by top tech employers targeting seasoned backend engineering talent."
+    "rating": "Hard to fill",
+    "reason": "High demand volume (1,084 available openings) combined with low salary transparency (15.2%) and strong competition from major employers creates significant hiring friction."
   },
   "metrics": {
     "demand": {
-      "relevant_postings": 49,
-      "total_fetched_unique": 49,
-      "posted_last_7_days": 29,
-      "posted_last_14_days": 42,
-      "posted_last_30_days": 49,
+      "relevant_postings": 138,
+      "total_fetched_unique": 138,
+      "market_total_available": 1084,
+      "irrelevant_removed_count": 0,
+      "irrelevant_examples": [],
+      "posted_last_7_days": 68,
+      "posted_last_14_days": 97,
+      "posted_last_30_days": 138,
       "unknown_date_count": 0,
       "top_employers": [
         {
@@ -64,105 +67,106 @@
           "posting_count": 12
         },
         {
+          "company": "Charles Schwab",
+          "posting_count": 10
+        },
+        {
+          "company": "Oracle",
+          "posting_count": 9
+        },
+        {
           "company": "Oracle Corporation",
-          "posting_count": 3
+          "posting_count": 7
         },
         {
-          "company": "Procore",
-          "posting_count": 3
-        },
-        {
-          "company": "IBM",
-          "posting_count": 2
-        },
-        {
-          "company": "Jobot",
-          "posting_count": 2
+          "company": "Capital One",
+          "posting_count": 6
         }
       ]
     },
     "compensation": {
       "currency": "USD",
       "period": "annual",
-      "disclosed_count": 5,
-      "total_relevant": 49,
-      "disclosure_rate_pct": 10.2,
-      "min_salary": 135000.0,
-      "p25_salary": 150000.0,
-      "median_salary": 188000.0,
-      "p75_salary": 200000.0,
-      "max_salary": 230000.0,
-      "predicted_excluded_count": 44,
+      "disclosed_count": 21,
+      "total_relevant": 138,
+      "disclosure_rate_pct": 15.2,
+      "min_salary": 24000.0,
+      "p25_salary": 135000.0,
+      "median_salary": 169050.0,
+      "p75_salary": 188000.0,
+      "max_salary": 520000.0,
+      "predicted_excluded_count": 117,
       "outliers_excluded_count": 0
     },
     "top_skills": [
       {
-        "skill": "C++",
-        "posting_count": 5,
-        "share_pct": 10.2
+        "skill": "Java",
+        "posting_count": 13,
+        "share_pct": 9.4
       },
       {
-        "skill": "Java",
-        "posting_count": 4,
-        "share_pct": 8.2
+        "skill": "C++",
+        "posting_count": 6,
+        "share_pct": 4.3
       },
       {
         "skill": "Python",
-        "posting_count": 4,
-        "share_pct": 8.2
-      },
-      {
-        "skill": "Linux",
-        "posting_count": 3,
-        "share_pct": 6.1
-      },
-      {
-        "skill": "TypeScript",
-        "posting_count": 2,
-        "share_pct": 4.1
-      },
-      {
-        "skill": "Google Cloud (GCP)",
-        "posting_count": 2,
-        "share_pct": 4.1
-      },
-      {
-        "skill": "Rust",
-        "posting_count": 1,
-        "share_pct": 2.0
-      },
-      {
-        "skill": "Ruby",
-        "posting_count": 1,
-        "share_pct": 2.0
+        "posting_count": 6,
+        "share_pct": 4.3
       },
       {
         "skill": "React",
-        "posting_count": 1,
-        "share_pct": 2.0
+        "posting_count": 6,
+        "share_pct": 4.3
+      },
+      {
+        "skill": ".NET",
+        "posting_count": 6,
+        "share_pct": 4.3
+      },
+      {
+        "skill": "TypeScript",
+        "posting_count": 5,
+        "share_pct": 3.6
+      },
+      {
+        "skill": "Google Cloud (GCP)",
+        "posting_count": 5,
+        "share_pct": 3.6
       },
       {
         "skill": "Generative AI / LLMs",
-        "posting_count": 1,
-        "share_pct": 2.0
+        "posting_count": 5,
+        "share_pct": 3.6
       },
       {
-        "skill": "Cloud-native",
-        "posting_count": 1,
-        "share_pct": 2.0
+        "skill": "Spring Boot",
+        "posting_count": 5,
+        "share_pct": 3.6
       },
       {
-        "skill": "Full-Stack",
-        "posting_count": 1,
-        "share_pct": 2.0
+        "skill": "Linux",
+        "posting_count": 4,
+        "share_pct": 2.9
+      },
+      {
+        "skill": "C#",
+        "posting_count": 3,
+        "share_pct": 2.2
+      },
+      {
+        "skill": "AWS",
+        "posting_count": 3,
+        "share_pct": 2.2
       }
     ],
     "themes": [
-      "High prevalence of AI and cloud infrastructure development",
-      "Strong demand for backend languages like Java and C++",
-      "Hybrid and on-site work arrangements dominating the Austin market",
-      "Austin local and hybrid or remote flexibility",
-      "Diverse industry sectors including finance, hardware, and government tech"
+      "High concentration of systems programming and cloud infrastructure roles",
+      "Prevalence of AI and search platform integration requirements",
+      "Hybrid work models requiring local presence in the Austin/Travis County area",
+      "High volume of enterprise cloud infrastructure and SaaS roles",
+      "Strong presence of hybrid or remote work options",
+      "Frequent mention of enterprise .NET and cloud ecosystems"
     ],
     "relevant_posting_ids": [
       "5996272974",
@@ -213,30 +217,122 @@
       "5981041302",
       "5990880841",
       "5978737827",
-      "6001194900"
+      "6001194900",
+      "6000390895",
+      "6000390937",
+      "5998727977",
+      "5970617214",
+      "6003097843",
+      "5994772061",
+      "5978996928",
+      "5974703648",
+      "5989598975",
+      "5998729150",
+      "5996877486",
+      "5981891270",
+      "6000949844",
+      "6001012042",
+      "5999928568",
+      "5999928581",
+      "5997432173",
+      "5998116810",
+      "5999230667",
+      "5977328600",
+      "5977334779",
+      "5990582725",
+      "5975255766",
+      "5988282721",
+      "5971350147",
+      "5998078449",
+      "5969669082",
+      "5971557628",
+      "6001190820",
+      "5991065174",
+      "5998074900",
+      "5971432942",
+      "5981040699",
+      "5981934469",
+      "6001209512",
+      "5999028462",
+      "5973565856",
+      "5992220861",
+      "6000935031",
+      "5992068209",
+      "5994797181",
+      "5988264055",
+      "5981934492",
+      "5999248328",
+      "5989718421",
+      "6000301951",
+      "5967726757",
+      "5991018647",
+      "5967656834",
+      "5977119052",
+      "5966080666",
+      "5976263790",
+      "5973087451",
+      "5991300344",
+      "5995395252",
+      "6001443450",
+      "5979846744",
+      "5986462430",
+      "5992549861",
+      "5996247174",
+      "5986462558",
+      "6002987290",
+      "5992549857",
+      "5992549855",
+      "5996234539",
+      "5996890207",
+      "5981247310",
+      "5970066571",
+      "5999904180",
+      "5989683905",
+      "5996742186",
+      "5994795620",
+      "5981925193",
+      "5981247295",
+      "5991317887",
+      "5979959432",
+      "5991331742",
+      "5996098750",
+      "5972690965",
+      "5979847430",
+      "6002289368",
+      "5977022915",
+      "5999247249",
+      "5983862027",
+      "5967959190",
+      "5996249563",
+      "5976250622",
+      "5971200532",
+      "5981040697"
     ]
   },
   "run_notes": {
+    "run_timestamp_utc": "2026-12-14T06:15:04+00:00",
     "questions_asked": [
-      "What specific engineering discipline are you looking for (e.g., Software, Mechanical, DevOps)?",
-      "Which city or metro area in Texas should we target, or is the role remote anywhere in Texas?"
+      "What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)?",
+      "Do you have a specific city in Texas in mind, or is this role open to remote candidates across the state?"
     ],
     "answers_given": [
       "Software",
       "Austin, TX (hybrid)"
     ],
-    "raw_postings_fetched": 50,
-    "duplicates_removed": 1,
-    "postings_analysed": 49,
+    "raw_postings_fetched": 150,
+    "duplicates_removed": 12,
+    "irrelevant_removed": 0,
+    "irrelevant_examples": [],
+    "market_total_available": 1084,
+    "postings_analysed": 138,
     "retries_performed": 0,
     "broadening_steps": [],
-    "confidence_thresholds_used": "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 relevant postings (and >=3 disclosed salaries for pay insights); Low: <10 relevant postings (or <3 disclosed salaries).",
+    "confidence_thresholds_used": "Demand/Market: High >=25, Medium 10-24, Low <10; Compensation: High >=20 disclosed, Medium 8-19 disclosed, Low <8 disclosed; Skills (snippet lower bound): capped at Medium (>=10), Low <10.",
     "assumptions": [
       "Inferred output currency 'USD' from location 'Texas'.",
-      "Excluded 44 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
+      "Assumed 'Software' answer implies Software Engineer role.",
+      "Excluded 117 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
     ],
-    "api_warnings": [
-      "LLM attempt 1 on gemini-3.8-flash failed (GoogleAPIError)."
-    ]
+    "api_warnings": []
   }
 }

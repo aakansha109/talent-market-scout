@@ -43,20 +43,21 @@ COUNTRY_CURRENCY: dict[str, str] = {
 
 # Approximate static FX rates relative to USD for cross-currency normalization fallback.
 # Documented in run_notes.assumptions whenever applied.
+FX_RATES_AS_OF = "2026-12-13"
 USD_FX_RATES: dict[str, float] = {
     "USD": 1.0,
-    "INR": 84.5,
+    "INR": 85.0,
     "GBP": 0.79,
-    "EUR": 0.93,
-    "CAD": 1.39,
-    "AUD": 1.54,
-    "SGD": 1.34,
-    "NZD": 1.68,
-    "CHF": 0.88,
-    "PLN": 4.05,
-    "BRL": 5.75,
-    "MXN": 20.1,
-    "ZAR": 18.0,
+    "EUR": 0.95,
+    "CAD": 1.41,
+    "AUD": 1.56,
+    "SGD": 1.35,
+    "NZD": 1.71,
+    "CHF": 0.89,
+    "PLN": 4.08,
+    "BRL": 5.95,
+    "MXN": 20.2,
+    "ZAR": 18.1,
 }
 
 SUPPORTED_CURRENCIES: set[str] = set(USD_FX_RATES.keys())

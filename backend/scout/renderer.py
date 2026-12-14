@@ -46,10 +46,16 @@ def render_brief_markdown(brief: MarketBrief) -> str:
         caveat_txt = f" *(Caveat: {ins.caveat})*" if ins.caveat else ""
         lines.append(f"- **{ins.dimension.replace('_', ' ').title()}** {badge}: {ins.finding}{caveat_txt}")
 
+    market_line = (
+        f" (out of ~{d.market_total_available:,} total live openings on Adzuna)"
+        if d.market_total_available
+        else ""
+    )
+
     lines.extend([
         "",
         "## Evidence Snapshot",
-        f"- **Relevant postings analysed:** {d.relevant_postings} (of {d.total_fetched_unique} unique fetched)",
+        f"- **Relevant sample analysed:** {d.relevant_postings} of {d.total_fetched_unique} unique fetched{market_line}",
         f"- **Recency:** {d.posted_last_7_days} in last 7 days · {d.posted_last_14_days} in last 14 days · {d.posted_last_30_days} in last 30 days",
         f"- **Pay disclosure:** {c.disclosed_count}/{c.total_relevant} postings ({c.disclosure_rate_pct}%)",
         f"- **Compensation ({c.currency}, annual):** {_format_comp_snapshot(brief)}",
@@ -57,14 +63,14 @@ def render_brief_markdown(brief: MarketBrief) -> str:
 
     if d.top_employers:
         emp_str = ", ".join(f"{e.company} ({e.posting_count})" for e in d.top_employers)
-        lines.append(f"- **Top hiring employers:** {emp_str}")
+        lines.append(f"- **Top hiring employers (in sample):** {emp_str}")
 
     if brief.metrics.top_skills:
         skill_str = ", ".join(
-            f"{s.skill} ({s.posting_count}/{d.relevant_postings}, {s.share_pct}%)"
+            f"{s.skill} (≥{s.posting_count}/{d.relevant_postings}, ≥{s.share_pct}%)"
             for s in brief.metrics.top_skills[:8]
         )
-        lines.append(f"- **Top requested skills:** {skill_str}")
+        lines.append(f"- **Top requested skills/certifications (lower bound from snippets):** {skill_str}")
 
     lines.extend([
         "",
@@ -75,10 +81,14 @@ def render_brief_markdown(brief: MarketBrief) -> str:
         f"- **Positioning Tip:** {r.positioning_tip}",
         "",
         "## Run Notes & Audit Trail",
-        f"- **Postings fetched / duplicates removed / analysed:** {n.raw_postings_fetched} fetched / {n.duplicates_removed} duplicates removed / {n.postings_analysed} analysed",
+        f"- **Run timestamp (UTC):** {n.run_timestamp_utc}",
+        f"- **Postings fetched / duplicates / irrelevant filtered / analysed:** {n.raw_postings_fetched} fetched / {n.duplicates_removed} duplicates / {n.irrelevant_removed} irrelevant / {n.postings_analysed} analysed",
         f"- **Search retries performed:** {n.retries_performed}",
         f"- **Confidence thresholds:** {n.confidence_thresholds_used}",
     ])
+
+    if n.irrelevant_examples:
+        lines.append(f"- **Filtered off-target examples:** {', '.join(n.irrelevant_examples)}")
 
     if n.questions_asked:
         lines.append("- **Clarifying Q&A:**")

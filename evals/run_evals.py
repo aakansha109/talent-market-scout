@@ -21,8 +21,10 @@ from backend.scout.analytics import (
     build_deterministic_fallback_brief,
     build_deterministic_salary_band,
     compute_confidence,
+    compute_hiring_outlook_rating,
     enforce_grounding_on_brief,
     merge_batch_analyses,
+    verify_prose_numbers_grounded,
 )
 from backend.scout.graph import _heuristic_clarity_fallback
 from backend.scout.llm import invoke_structured_with_fallback
@@ -45,22 +47,27 @@ GOLDEN_PATH = Path(__file__).parent / "golden_cases.json"
 
 
 def check_brief_grounding_invariants(brief: MarketBrief) -> list[str]:
-    """Verify insight counts, confidence tags, and salary_band strictly match MergedAnalysis."""
+    """Verify insight counts, confidence tags, outlook rating, salary_band, and prose numbers match MergedAnalysis."""
     failures: list[str] = []
     rel = brief.metrics.demand.relevant_postings
     total_unique = brief.metrics.demand.total_fetched_unique
     disclosed = brief.metrics.compensation.disclosed_count
+    top_skill_cnt = brief.metrics.top_skills[0].posting_count if brief.metrics.top_skills else 0
 
     if rel > total_unique:
         failures.append(f"relevant_postings ({rel}) > total_fetched_unique ({total_unique}).")
 
     for idx, ins in enumerate(brief.insights):
         if ins.dimension == "compensation":
-            expected_conf = compute_confidence(rel, is_compensation=True, disclosed_count=disclosed)
+            expected_conf = compute_confidence(ins.evidence_count, is_compensation=True)
             if ins.evidence_count > disclosed:
                 failures.append(f"Insight[{idx}] compensation evidence_count ({ins.evidence_count}) > disclosed ({disclosed}).")
+        elif ins.dimension == "skills":
+            expected_conf = compute_confidence(ins.evidence_count, is_skills=True)
+            if ins.evidence_count > top_skill_cnt and rel > 0:
+                failures.append(f"Insight[{idx}] skills evidence_count ({ins.evidence_count}) > top_skill ({top_skill_cnt}).")
         else:
-            expected_conf = compute_confidence(rel)
+            expected_conf = compute_confidence(ins.evidence_count)
             if ins.evidence_count > rel:
                 failures.append(f"Insight[{idx}] evidence_count ({ins.evidence_count}) > relevant_postings ({rel}).")
 
@@ -69,6 +76,10 @@ def check_brief_grounding_invariants(brief: MarketBrief) -> list[str]:
         if ins.confidence in {"Medium", "Low"} and not ins.caveat:
             failures.append(f"Insight[{idx}] has {ins.confidence} confidence without a caveat.")
 
+    expected_rating = compute_hiring_outlook_rating(brief.metrics, retries_performed=brief.run_notes.retries_performed)
+    if brief.hiring_outlook.rating != expected_rating:
+        failures.append(f"hiring_outlook.rating '{brief.hiring_outlook.rating}' != expected '{expected_rating}'.")
+
     if brief.run_notes.postings_analysed != rel:
         failures.append(f"run_notes.postings_analysed ({brief.run_notes.postings_analysed}) != relevant ({rel}).")
 
@@ -76,6 +87,7 @@ def check_brief_grounding_invariants(brief: MarketBrief) -> list[str]:
     if brief.recommendations.salary_band != expected_band:
         failures.append(f"recommendations.salary_band '{brief.recommendations.salary_band}' != '{expected_band}'.")
 
+    failures.extend(verify_prose_numbers_grounded(brief))
     return failures
 
 
