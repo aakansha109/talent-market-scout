@@ -106,6 +106,10 @@ def run_interactive(
     brief = values.get("brief")
     brief_md = values.get("brief_markdown", "")
 
+    if values.get("plan_approved") is False:
+        print("\nSearch cancelled by user (SearchPlan rejected).")
+        return
+
     if brief is None:
         print("\nRun ended without generating a brief.")
         if values.get("fetch_errors"):

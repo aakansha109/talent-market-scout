@@ -91,11 +91,14 @@ def invoke_structured_with_fallback(
                 return parsed, warnings
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
-                msg = redact_secrets(
-                    f"Structured output attempt {attempt} failed on tier={tier} ({model_map[tier]}): {type(exc).__name__}: {exc}"
+                logger.warning(
+                    redact_secrets(
+                        f"Structured output attempt {attempt} failed on tier={tier} ({model_map[tier]}): {type(exc).__name__}: {exc}"
+                    )
                 )
-                logger.warning(msg)
-                warnings.append(msg)
+                warnings.append(
+                    f"LLM attempt {attempt} on {model_map[tier]} failed ({type(exc).__name__})."
+                )
 
     assert last_error is not None
     raise last_error

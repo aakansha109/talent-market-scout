@@ -59,6 +59,47 @@ USD_FX_RATES: dict[str, float] = {
     "ZAR": 18.0,
 }
 
+SUPPORTED_CURRENCIES: set[str] = set(USD_FX_RATES.keys())
+
+COUNTRY_NAME_ALIASES: dict[str, str] = {
+    "india": "in",
+    "united states": "us",
+    "usa": "us",
+    "u.s.": "us",
+    "u.s.a.": "us",
+    "united kingdom": "gb",
+    "uk": "gb",
+    "great britain": "gb",
+    "canada": "ca",
+    "australia": "au",
+    "singapore": "sg",
+    "new zealand": "nz",
+    "germany": "de",
+    "france": "fr",
+    "netherlands": "nl",
+    "spain": "es",
+    "italy": "it",
+    "austria": "at",
+    "belgium": "be",
+    "poland": "pl",
+    "brazil": "br",
+    "mexico": "mx",
+    "south africa": "za",
+    "switzerland": "ch",
+}
+
+
+def normalize_country_code(raw_country: str | None, default: str = "us") -> str:
+    """Normalize an LLM-supplied country code or name into a valid Adzuna 2-letter code."""
+    if not raw_country:
+        return default
+    cleaned = raw_country.strip().lower()
+    if cleaned in COUNTRY_NAME_ALIASES:
+        return COUNTRY_NAME_ALIASES[cleaned]
+    if cleaned in COUNTRY_CURRENCY:
+        return "gb" if cleaned == "uk" else cleaned
+    return default
+
 HOURLY_PATTERN = re.compile(r"(/hr|/hour|\bper hour\b|\bhourly\b)", re.IGNORECASE)
 MONTHLY_PATTERN = re.compile(r"(/mo|/month|\bper month\b|\bmonthly\b|\bp\.m\.\b)", re.IGNORECASE)
 SECRET_QUERY_PATTERN = re.compile(

@@ -141,6 +141,7 @@ class CompensationStats(BaseModel):
     p75_salary: float | None = None
     max_salary: float | None = None
     predicted_excluded_count: int = 0
+    outliers_excluded_count: int = 0
 
 
 class DemandStats(BaseModel):

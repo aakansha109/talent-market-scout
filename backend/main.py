@@ -13,7 +13,7 @@ from backend.scout.config import get_settings
 from backend.scout.graph import build_checkpointer, build_scout_graph
 from backend.scout.memory import load_user_preferences, save_user_preferences
 from backend.scout.schemas import HiringRequest, WorkMode
-from backend.scout.tools import redact_secrets
+from backend.scout.tools import SUPPORTED_CURRENCIES, redact_secrets
 from pydantic import BaseModel, Field, field_validator
 
 settings = get_settings()
@@ -67,8 +67,9 @@ class PreferencesPatch(BaseModel):
         if v is None or v.strip() == "":
             return None
         cleaned = v.strip().upper()
-        if len(cleaned) != 3 or not cleaned.isalpha():
-            raise ValueError("currency must be a 3-letter ISO code (e.g. 'INR', 'USD').")
+        if cleaned not in SUPPORTED_CURRENCIES:
+            supported = ", ".join(sorted(SUPPORTED_CURRENCIES))
+            raise ValueError(f"Unsupported currency '{cleaned}'. Supported: {supported}.")
         return cleaned
 
 
@@ -89,7 +90,7 @@ class RunStatusResponse(BaseModel):
     """Unified response for start, resume, and status queries."""
 
     thread_id: str
-    status: Literal["interrupted", "completed"]
+    status: Literal["interrupted", "completed", "cancelled"]
     interrupt_payload: dict[str, Any] | None = None
     brief: dict[str, Any] | None = None
     brief_markdown: str | None = None
@@ -142,6 +143,13 @@ def _build_run_response(thread_id: str) -> RunStatusResponse:
             thread_id=thread_id,
             status="interrupted",
             interrupt_payload=interrupt_payload,
+            trace=trace,
+        )
+
+    if values.get("plan_approved") is False:
+        return RunStatusResponse(
+            thread_id=thread_id,
+            status="cancelled",
             trace=trace,
         )
 

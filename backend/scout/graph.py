@@ -47,7 +47,9 @@ from backend.scout.schemas import (
 from backend.scout.state import BatchWorkerState, ScoutState
 from backend.scout.tools import (
     COUNTRY_CURRENCY,
+    SUPPORTED_CURRENCIES,
     deduplicate_postings,
+    normalize_country_code,
     redact_secrets,
     search_adzuna_jobs,
 )
@@ -122,28 +124,39 @@ def intake_node(state: ScoutState, store: BaseStore | None = None) -> dict[str, 
     prefs = load_user_preferences(store, user_id)
     assumptions: list[str] = list(state.get("assumptions") or [])
 
-    # Save ONLY explicit user-provided preferences (never location-inferred currency)
+    # Save ONLY explicit supported user-provided preferences (never location-inferred or unsupported currency)
     explicit_updates: dict[str, Any] = {}
     if raw_req.currency:
-        explicit_updates["currency"] = raw_req.currency.strip().upper()
+        cleaned_req_cur = raw_req.currency.strip().upper()
+        if cleaned_req_cur in SUPPORTED_CURRENCIES:
+            explicit_updates["currency"] = cleaned_req_cur
+        else:
+            assumptions.append(
+                f"Unsupported requested currency '{cleaned_req_cur}'; will use local currency instead."
+            )
     if raw_req.work_mode:
         explicit_updates["work_mode"] = raw_req.work_mode
     if explicit_updates:
         prefs = save_user_preferences(store, user_id, explicit_updates)
 
-    # Apply stored preferences defensively if valid and omitted on this request
+    # Apply stored preferences defensively if valid/supported and omitted on this request
     raw_pref_cur = prefs.get("currency")
     pref_currency = (
         str(raw_pref_cur).strip().upper()
-        if isinstance(raw_pref_cur, str) and len(raw_pref_cur.strip()) == 3 and raw_pref_cur.strip().isalpha()
+        if isinstance(raw_pref_cur, str) and raw_pref_cur.strip().upper() in SUPPORTED_CURRENCIES
         else None
     )
     raw_pref_mode = prefs.get("work_mode")
     pref_work_mode = raw_pref_mode if raw_pref_mode in {"remote", "hybrid", "onsite", "any"} else None
 
-    effective_currency = raw_req.currency or pref_currency
+    req_currency_valid = (
+        raw_req.currency.strip().upper()
+        if raw_req.currency and raw_req.currency.strip().upper() in SUPPORTED_CURRENCIES
+        else None
+    )
+    effective_currency = req_currency_valid or pref_currency
     effective_work_mode = raw_req.work_mode or pref_work_mode
-    if not raw_req.currency and pref_currency:
+    if not req_currency_valid and pref_currency:
         assumptions.append(f"Applied saved user preference currency='{pref_currency}' from LangGraph Store.")
     if not raw_req.work_mode and pref_work_mode:
         assumptions.append(f"Applied saved user preference work_mode='{pref_work_mode}' from LangGraph Store.")
@@ -266,14 +279,15 @@ def clarify_node(state: ScoutState, store: BaseStore | None = None) -> dict[str,
             primary_tier="fast",
         )
         warnings.extend(llm_warnings)
-        # Only update currency if the user explicitly mentioned a currency in their answers
+        # Only update currency if the user explicitly named a supported ISO currency token (word-boundary safe)
         qa_joined = " ".join(answers_map.values()).upper()
         explicit_currency_in_answers = any(
-            code in qa_joined for code in ("USD", "INR", "GBP", "EUR", "CAD", "AUD", "SGD")
+            re.search(rf"\b{code}\b", qa_joined) for code in SUPPORTED_CURRENCIES
         )
+        candidate_cur = patch.currency.strip().upper() if patch.currency else ""
         updated_currency = (
-            patch.currency.upper()
-            if (patch.currency and explicit_currency_in_answers)
+            candidate_cur
+            if (candidate_cur in SUPPORTED_CURRENCIES and explicit_currency_in_answers)
             else (resolved.currency or "USD").upper()
         )
         updated_work_mode = (
@@ -386,19 +400,29 @@ def approve_plan_node(state: ScoutState) -> dict[str, Any]:
         editable_keys = {"title_variants", "location", "country_code", "date_days", "target_postings", "rationale"}
         if any(k in plan_override for k in editable_keys):
             merged_dict = {**plan.model_dump(), **{k: v for k, v in plan_override.items() if k in editable_keys}}
-            # Clamp editable numeric bounds gracefully instead of crashing on ValidationError
+            # Clamp editable numeric bounds gracefully instead of crashing on bad types or out-of-range values
             if "date_days" in merged_dict:
-                raw_days = int(merged_dict["date_days"])
-                clamped_days = max(1, min(90, raw_days))
-                if clamped_days != raw_days:
-                    assumptions.append(f"Clamped user-edited date_days from {raw_days} to {clamped_days} (allowed 1-90).")
-                merged_dict["date_days"] = clamped_days
+                try:
+                    raw_days = int(merged_dict["date_days"])
+                    clamped_days = max(1, min(90, raw_days))
+                    if clamped_days != raw_days:
+                        assumptions.append(f"Clamped user-edited date_days from {raw_days} to {clamped_days} (allowed 1-90).")
+                    merged_dict["date_days"] = clamped_days
+                except (TypeError, ValueError):
+                    assumptions.append(f"Ignored non-numeric date_days edit; kept {plan.date_days}.")
+                    merged_dict["date_days"] = plan.date_days
             if "target_postings" in merged_dict:
-                raw_target = int(merged_dict["target_postings"])
-                clamped_target = max(10, min(250, raw_target))
-                if clamped_target != raw_target:
-                    assumptions.append(f"Clamped user-edited target_postings from {raw_target} to {clamped_target} (allowed 10-250).")
-                merged_dict["target_postings"] = clamped_target
+                try:
+                    raw_target = int(merged_dict["target_postings"])
+                    clamped_target = max(10, min(250, raw_target))
+                    if clamped_target != raw_target:
+                        assumptions.append(f"Clamped user-edited target_postings from {raw_target} to {clamped_target} (allowed 10-250).")
+                    merged_dict["target_postings"] = clamped_target
+                except (TypeError, ValueError):
+                    assumptions.append(f"Ignored non-numeric target_postings edit; kept {plan.target_postings}.")
+                    merged_dict["target_postings"] = plan.target_postings
+            if "country_code" in merged_dict:
+                merged_dict["country_code"] = normalize_country_code(str(merged_dict["country_code"]), default=plan.country_code)
             try:
                 plan = SearchPlan.model_validate(merged_dict)
             except ValidationError as exc:
@@ -412,25 +436,31 @@ def approve_plan_node(state: ScoutState) -> dict[str, Any]:
 
 
 def route_after_approve_plan(state: ScoutState) -> str:
-    """Proceed to fetch postings if approved, or skip to brief synthesis with 0 postings if rejected."""
+    """Proceed to fetch postings if approved, or cancel cleanly without generating a misleading brief."""
     if state.get("plan_approved", True):
         return "fetch_postings"
-    return "merge_analysis"
+    return END
 
 
 def _mark_candidate_relevance(postings: list[JobPosting], target_role: str) -> list[JobPosting]:
-    """Tag lightweight role-relevance on postings before deciding whether to broaden search."""
-    tokens = [
-        t.lower()
-        for t in re.findall(r"[a-zA-Z0-9]+", target_role)
-        if len(t) > 2 and t.lower() not in {"senior", "junior", "mid", "level", "lead", "intern"}
-    ]
-    if not tokens:
+    """Tag lightweight discipline-aware relevance before deciding whether to broaden search."""
+    stop_tokens = {
+        "senior", "junior", "mid", "level", "lead", "intern", "entry", "graduate",
+        "remote", "hybrid", "onsite", "staff", "principal", "associate",
+        "engineer", "developer", "analyst", "manager", "consultant", "designer", "specialist",
+    }
+    all_tokens = [t.lower() for t in re.findall(r"[a-zA-Z0-9]+", target_role) if len(t) > 1]
+    discipline_tokens = [t for t in all_tokens if t not in stop_tokens]
+    required_tokens = discipline_tokens if discipline_tokens else all_tokens
+    if not required_tokens:
         return postings
+
     tagged: list[JobPosting] = []
     for p in postings:
-        blob = f"{p.title} {p.description[:300]}".lower()
-        relevant = any(tok in blob for tok in tokens)
+        title_lower = p.title.lower()
+        blob = f"{title_lower} {p.description[:300].lower()}"
+        # Require all discipline tokens (or exact role words) so e.g. 'Civil Engineer' does not pass for 'Software Engineer'
+        relevant = all(tok in blob for tok in required_tokens)
         tagged.append(p.model_copy(update={"is_relevant_candidate": relevant}))
     return tagged
 
@@ -451,7 +481,7 @@ def fetch_postings_node(state: ScoutState) -> dict[str, Any]:
     # Bind @tool to model so the model decides tool invocations
     tool_calls_to_run: list[dict[str, Any]] = []
     try:
-        model_with_tools = build_chat_model(tier="fast", temperature=0.0).bind_tools([search_adzuna_jobs])
+        model_with_tools = build_chat_model(tier="fast").bind_tools([search_adzuna_jobs])
         ai_msg = model_with_tools.invoke(
             [
                 SystemMessage(content=TOOL_CALLING_SYSTEM_PROMPT),
@@ -491,7 +521,7 @@ def fetch_postings_node(state: ScoutState) -> dict[str, Any]:
     for args in tool_calls_to_run:
         what = str(args.get("what") or plan.title_variants[0])
         where = str(args.get("where") if args.get("where") is not None else plan.location)
-        country = str(args.get("country") or plan.country_code)
+        country = normalize_country_code(str(args.get("country") or ""), default=plan.country_code)
         try:
             page = max(1, int(args.get("page") or 1))
         except (TypeError, ValueError):
@@ -760,13 +790,19 @@ def write_brief_node(state: ScoutState) -> dict[str, Any]:
             f"Excluded {merged.compensation.predicted_excluded_count} ML-predicted Adzuna salary estimates "
             "from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
         )
+    if merged.compensation.outliers_excluded_count > 0:
+        assumptions.append(
+            f"Excluded {merged.compensation.outliers_excluded_count} anomalous salary outlier(s) outside sane annual bounds."
+        )
+    relevant_id_set = set(merged.relevant_posting_ids)
     fx_count = sum(
         1 for p in (state.get("postings") or [])
-        if (p.fx_converted if isinstance(p, JobPosting) else p.get("fx_converted", False))
+        if (p.posting_id if isinstance(p, JobPosting) else p.get("posting_id")) in relevant_id_set
+        and (p.fx_converted if isinstance(p, JobPosting) else p.get("fx_converted", False))
     )
     if fx_count > 0:
         assumptions.append(
-            f"Converted {fx_count} posting salary range(s) into {merged.compensation.currency} using documented static reference FX rates."
+            f"Converted {fx_count} relevant posting salary range(s) into {merged.compensation.currency} using documented static reference FX rates."
         )
 
     warnings = list(state.get("fetch_errors") or [])
@@ -916,7 +952,7 @@ def build_scout_graph(
         route_after_approve_plan,
         {
             "fetch_postings": "fetch_postings",
-            "merge_analysis": "merge_analysis",
+            END: END,
         },
     )
     builder.add_conditional_edges(

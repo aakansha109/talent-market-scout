@@ -338,7 +338,7 @@ def test_plan_approval_clamps_out_of_range_edits_and_supports_reject(monkeypatch
     _patch_llm_and_tools(monkeypatch, postings_count=12, ambiguous=False)
     graph = build_scout_graph(checkpointer=MemorySaver(), store=InMemoryStore())
 
-    # Out-of-range date_days=120 should clamp to 90 without crashing
+    # Non-numeric date_days='thirty' and out-of-range target_postings=999 clamp safely without crashing
     cfg1 = {"configurable": {"thread_id": "t-clamp"}}
     graph.invoke(
         {
@@ -348,12 +348,13 @@ def test_plan_approval_clamps_out_of_range_edits_and_supports_reject(monkeypatch
         },
         config=cfg1,
     )
-    graph.invoke(Command(resume={"search_plan": {"date_days": 120}}), config=cfg1)
+    graph.invoke(Command(resume={"search_plan": {"date_days": "thirty", "target_postings": 999}}), config=cfg1)
     snap1 = graph.get_state(cfg1)
-    assert snap1.values["search_plan"].date_days == 90
+    assert snap1.values["search_plan"].date_days == 30
+    assert snap1.values["search_plan"].target_postings == 250
     assert snap1.values["brief"] is not None
 
-    # Rejecting plan cleanly exits with 0 postings and no crash
+    # Rejecting plan cancels cleanly without generating a misleading fallback brief
     cfg2 = {"configurable": {"thread_id": "t-reject"}}
     graph.invoke(
         {
@@ -366,4 +367,33 @@ def test_plan_approval_clamps_out_of_range_edits_and_supports_reject(monkeypatch
     graph.invoke(Command(resume={"approved": False}), config=cfg2)
     snap2 = graph.get_state(cfg2)
     assert snap2.values["plan_approved"] is False
-    assert snap2.values["brief"].metrics.demand.relevant_postings == 0
+    assert snap2.values.get("brief") is None
+
+
+def test_relevance_prefilter_and_unknown_currency_fallback(monkeypatch) -> None:
+    from backend.scout.graph import _mark_candidate_relevance
+    from backend.scout.schemas import JobPosting
+
+    postings = [
+        JobPosting(posting_id="1", title="Civil Engineer", company="A", location="TX", description="Road design"),
+        JobPosting(posting_id="2", title="Software Engineer", company="B", location="TX", description="Python APIs"),
+    ]
+    tagged = _mark_candidate_relevance(postings, "Software Engineer")
+    assert tagged[0].is_relevant_candidate is False
+    assert tagged[1].is_relevant_candidate is True
+
+    _patch_llm_and_tools(monkeypatch, postings_count=12, ambiguous=False)
+    store = InMemoryStore()
+    graph = build_scout_graph(checkpointer=MemorySaver(), store=store)
+    cfg = {"configurable": {"thread_id": "t-bad-cur"}}
+    graph.invoke(
+        {
+            "user_id": "csm_bad_cur",
+            "raw_request": HiringRequest(role="Data Analyst", location="Bangalore", currency="XYZ"),
+            "require_plan_approval": False,
+        },
+        config=cfg,
+    )
+    snap = graph.get_state(cfg)
+    assert snap.values["brief"].currency == "INR"
+    assert store.get(("user_preferences", "csm_bad_cur"), "defaults") is None

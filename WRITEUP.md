@@ -31,7 +31,7 @@ Persisted via `MemorySaver` on `thread_id` and exposed in both CLI and FastAPI/N
 
 - **Truncated Adzuna excerpts:** Adzuna returns ~500-character snippets, under-counting skills mentioned later in full job descriptions.
 - **Pre-filter vs. deep LLM filter:** `route_after_fetch` uses lightweight keyword matching before branching; subtle semantic mismatches are caught later in `analyse_batch` without triggering another retry.
-- **Unchecked narrative numbers & non-determinism:** Numbers inside LLM narrative prose (`summary`, `finding`) are prompt-constrained rather than regex-rewritten, and clarity routing can vary slightly across LLM runs.
+- **Unchecked narrative numbers & non-determinism:** Numbers inside LLM narrative prose (`summary`, `finding`) are prompt-constrained rather than regex-rewritten, and we omit custom `temperature` overrides (using Gemini's default sampling) so clarity routing can vary slightly across runs.
 - **Salary heuristics & in-memory state:** Period inference (hourly/monthly/annual) and static FX rates are approximate; `MemorySaver`/`InMemoryStore` clear on server restart (so demos run `uvicorn` without `--reload`).
 
 ## 4. What's Next

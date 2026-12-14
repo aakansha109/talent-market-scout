@@ -26,6 +26,9 @@ def test_health_and_preferences_endpoints() -> None:
     bad_cur = client.put("/api/preferences/test_csm", json={"currency": "rupees"})
     assert bad_cur.status_code == 422
 
+    unsupported_cur = client.put("/api/preferences/test_csm", json={"currency": "XYZ"})
+    assert unsupported_cur.status_code == 422
+
 
 def test_api_hitl_pause_and_resume_flow(monkeypatch) -> None:
     _patch_llm_and_tools(monkeypatch, postings_count=14, ambiguous=True)

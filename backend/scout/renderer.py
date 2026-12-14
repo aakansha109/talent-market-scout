@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from backend.scout.analytics import format_currency
 from backend.scout.schemas import MarketBrief
-from backend.scout.tools import redact_secrets
 
 
 def _format_comp_snapshot(brief: MarketBrief) -> str:
@@ -98,9 +97,9 @@ def render_brief_markdown(brief: MarketBrief) -> str:
             lines.append(f"  - {a}")
 
     if n.api_warnings:
-        lines.append("- **Technical / API notes:**")
-        for w in n.api_warnings:
-            lines.append(f"  - {redact_secrets(w)}")
+        lines.append(
+            f"- **Technical notes:** {len(n.api_warnings)} transient API/LLM warning(s) occurred during collection (details preserved in JSON run_notes)."
+        )
 
     lines.append("")
     return "\n".join(lines)

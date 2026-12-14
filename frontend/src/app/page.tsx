@@ -700,6 +700,18 @@ export default function HomePage() {
             </div>
           )}
 
+          {/* CANCELLED RUN */}
+          {runState?.status === "cancelled" && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="text-base font-semibold text-slate-900">
+                Search Cancelled
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                The SearchPlan was rejected before making any external Adzuna API calls. Adjust the request on the left to start a new run.
+              </p>
+            </div>
+          )}
+
           {/* FINAL CLIENT-READY MARKET BRIEF */}
           {runState?.status === "completed" && brief && (
             <div className="space-y-5">

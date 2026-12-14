@@ -218,19 +218,20 @@ def merge_batch_analyses(
     )
 
     # Deterministic compensation (prefer actual disclosed salaries over Adzuna ML-predicted ones)
+    non_predicted = [
+        p for p in relevant_postings
+        if p.salary_mid_annual is not None and not p.salary_is_predicted
+    ]
     actual_mids = [
         p.salary_mid_annual
-        for p in relevant_postings
-        if p.salary_mid_annual is not None
-        and not p.salary_is_predicted
-        and _is_sane_annual_salary(p.salary_mid_annual, target_currency)
+        for p in non_predicted
+        if p.salary_mid_annual is not None and _is_sane_annual_salary(p.salary_mid_annual, target_currency)
     ]
+    outliers_excluded = len(non_predicted) - len(actual_mids)
     predicted_count = sum(
         1 for p in relevant_postings if p.salary_mid_annual is not None and p.salary_is_predicted
     )
 
-    # If zero actual disclosed salaries exist, we may optionally note predicted ones separately,
-    # OR keep disclosed_count=0 so we are 100% honest about employer pay transparency.
     sorted_mids = sorted(actual_mids)
     disclosed_count = len(sorted_mids)
     disclosure_rate = round((disclosed_count / total_rel) * 100.0, 1) if total_rel > 0 else 0.0
@@ -247,6 +248,7 @@ def merge_batch_analyses(
             p75_salary=round(percentile(sorted_mids, 0.75), 2),
             max_salary=round(sorted_mids[-1], 2),
             predicted_excluded_count=predicted_count,
+            outliers_excluded_count=outliers_excluded,
         )
     else:
         comp = CompensationStats(
@@ -255,6 +257,7 @@ def merge_batch_analyses(
             total_relevant=total_rel,
             disclosure_rate_pct=0.0,
             predicted_excluded_count=predicted_count,
+            outliers_excluded_count=outliers_excluded,
         )
 
     top_skills = [

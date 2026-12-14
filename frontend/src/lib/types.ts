@@ -63,6 +63,7 @@ export interface CompensationStats {
   p75_salary: number | null;
   max_salary: number | null;
   predicted_excluded_count: number;
+  outliers_excluded_count?: number;
 }
 
 export interface DemandStats {
@@ -130,7 +131,7 @@ export interface RunTraceSummary {
 
 export interface RunStatusResponse {
   thread_id: string;
-  status: "interrupted" | "completed";
+  status: "interrupted" | "completed" | "cancelled";
   interrupt_payload?: InterruptPayload | null;
   brief?: MarketBrief | null;
   brief_markdown?: string | null;
