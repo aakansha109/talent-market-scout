@@ -1,286 +1,242 @@
 {
-  "role": "Civil Engineer",
-  "location": "Texas",
+  "role": "Software Engineer",
+  "location": "Austin, TX",
   "currency": "USD",
-  "summary": "Civil Engineer demand across Texas remains active, with 89 relevant postings identified and 53 added in the last 30 days alone. Market compensation is tightly clustered, showing a median annual salary of $115,000 and a middle 50% range of $105,000 to $121,250 across disclosed roles. Employers consistently prioritize candidates with Land Development expertise, AutoCAD Civil 3D proficiency, and strong project management capabilities.",
+  "summary": "The Austin, TX market for Software Engineers is highly competitive, evidenced by 49 active postings with 29 added in the last 7 days alone. Disclosed compensation shows an annual median of $188,000 with a middle 50% range of $150,000 to $200,000 across the 10.2% of roles reporting salary. Employers prioritize core systems and backend programming capabilities, led by C++, Java, and Python.",
   "insights": [
     {
       "dimension": "demand",
-      "finding": "Hiring momentum is steady across Texas with 89 relevant postings, including 53 roles posted within the last 30 days and 14 in the past 7 days.",
+      "finding": "Hiring momentum is brisk with 49 active postings in the last 30 days, 29 of which were posted in the past 7 days, led by major enterprise hirers like Elastic with 12 postings.",
       "confidence": "High",
-      "evidence_count": 89,
+      "evidence_count": 49,
       "caveat": null
     },
     {
       "dimension": "compensation",
-      "finding": "Disclosed compensation reflects a median annual base of $115,000 with the middle 50% earning between $105,000 and $121,250.",
+      "finding": "Disclosed annual salaries range from $135,000 to $230,000, with a median of $188,000 and a 25th-to-75th percentile band between $150,000 and $200,000.",
       "confidence": "High",
-      "evidence_count": 32,
+      "evidence_count": 5,
       "caveat": null
     },
     {
       "dimension": "skills",
-      "finding": "Land Development is the most requested specialization appearing in 16.9% of postings, followed by Project Management (10.1%) and AutoCAD Civil 3D (6.7%).",
+      "finding": "Backend languages dominate technical prerequisites, with C++ appearing in 5 postings (10.2%), followed closely by Java and Python appearing in 4 postings each (8.2%).",
       "confidence": "High",
-      "evidence_count": 15,
+      "evidence_count": 49,
       "caveat": null
     },
     {
       "dimension": "market_dynamics",
-      "finding": "Recruiting agency and industry competition is concentrated among top hirers like Gpac (9 postings), Jobot (6), Liberty Personnel Services, Inc (6), Quanta Services (6), and Halff (6).",
+      "finding": "Hiring concentration is notable among top enterprise players, with Elastic accounting for 12 postings and Oracle Corporation and Procore each posting 3 roles.",
       "confidence": "High",
-      "evidence_count": 33,
+      "evidence_count": 49,
       "caveat": null
     }
   ],
   "recommendations": {
-    "suggested_job_title": "Civil Engineer - Land Development",
-    "salary_band": "$105,000 - $121,250/yr",
+    "suggested_job_title": "Software Engineer",
+    "salary_band": "$150,000/yr - $200,000/yr (middle 50%)",
     "top_skills_to_lead_with": [
-      "Land Development",
-      "AutoCAD Civil 3D",
-      "Project Management",
-      "Permitting",
-      "Drainage"
+      "C++",
+      "Java",
+      "Python",
+      "Linux",
+      "TypeScript",
+      "Google Cloud (GCP)"
     ],
-    "positioning_tip": "Explicitly highlight active project pipelines in land development and support for Texas Professional Engineer (PE) licensure in the opening lines of the job posting."
+    "positioning_tip": "Highlight transparent annual compensation within the $150,000 - $200,000 range to stand out against the 89.8% of Austin listings that omit salary details."
   },
   "hiring_outlook": {
     "rating": "Competitive",
-    "reason": "Sustained posting volumes (53 added in 30 days) and high demand for specialized land development and PE capabilities create strong talent competition among engineering consultancies."
+    "reason": "Recent hiring velocity is elevated with 29 of 49 postings published within the past week, driven by top tech employers targeting seasoned backend engineering talent."
   },
   "metrics": {
     "demand": {
-      "relevant_postings": 89,
-      "total_fetched_unique": 89,
-      "posted_last_7_days": 14,
-      "posted_last_14_days": 25,
-      "posted_last_30_days": 53,
+      "relevant_postings": 49,
+      "total_fetched_unique": 49,
+      "posted_last_7_days": 29,
+      "posted_last_14_days": 42,
+      "posted_last_30_days": 49,
       "unknown_date_count": 0,
       "top_employers": [
         {
-          "company": "Gpac",
-          "posting_count": 9
+          "company": "Elastic",
+          "posting_count": 12
+        },
+        {
+          "company": "Oracle Corporation",
+          "posting_count": 3
+        },
+        {
+          "company": "Procore",
+          "posting_count": 3
+        },
+        {
+          "company": "IBM",
+          "posting_count": 2
         },
         {
           "company": "Jobot",
-          "posting_count": 6
-        },
-        {
-          "company": "Liberty Personnel Services, Inc",
-          "posting_count": 6
-        },
-        {
-          "company": "Quanta Services",
-          "posting_count": 6
-        },
-        {
-          "company": "Halff",
-          "posting_count": 6
+          "posting_count": 2
         }
       ]
     },
     "compensation": {
       "currency": "USD",
       "period": "annual",
-      "disclosed_count": 32,
-      "total_relevant": 89,
-      "disclosure_rate_pct": 36.0,
-      "min_salary": 52979.5,
-      "p25_salary": 105000.0,
-      "median_salary": 115000.0,
-      "p75_salary": 121250.0,
-      "max_salary": 336000.0,
-      "predicted_excluded_count": 57
+      "disclosed_count": 5,
+      "total_relevant": 49,
+      "disclosure_rate_pct": 10.2,
+      "min_salary": 135000.0,
+      "p25_salary": 150000.0,
+      "median_salary": 188000.0,
+      "p75_salary": 200000.0,
+      "max_salary": 230000.0,
+      "predicted_excluded_count": 44,
+      "outliers_excluded_count": 0
     },
     "top_skills": [
       {
-        "skill": "Land Development",
-        "posting_count": 15,
-        "share_pct": 16.9
-      },
-      {
-        "skill": "Civil Engineering",
-        "posting_count": 11,
-        "share_pct": 12.4
-      },
-      {
-        "skill": "Project Management",
-        "posting_count": 9,
-        "share_pct": 10.1
-      },
-      {
-        "skill": "Permitting",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "AutoCAD Civil 3D",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "Drainage",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "Grading",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "EPC",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "Structural Engineering",
-        "posting_count": 6,
-        "share_pct": 6.7
-      },
-      {
-        "skill": "Transportation Engineering",
+        "skill": "C++",
         "posting_count": 5,
-        "share_pct": 5.6
+        "share_pct": 10.2
       },
       {
-        "skill": "Water Resources",
-        "posting_count": 5,
-        "share_pct": 5.6
-      },
-      {
-        "skill": "Water/Wastewater Design",
+        "skill": "Java",
         "posting_count": 4,
-        "share_pct": 4.5
+        "share_pct": 8.2
+      },
+      {
+        "skill": "Python",
+        "posting_count": 4,
+        "share_pct": 8.2
+      },
+      {
+        "skill": "Linux",
+        "posting_count": 3,
+        "share_pct": 6.1
+      },
+      {
+        "skill": "TypeScript",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Google Cloud (GCP)",
+        "posting_count": 2,
+        "share_pct": 4.1
+      },
+      {
+        "skill": "Rust",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Ruby",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "React",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Generative AI / LLMs",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Cloud-native",
+        "posting_count": 1,
+        "share_pct": 2.0
+      },
+      {
+        "skill": "Full-Stack",
+        "posting_count": 1,
+        "share_pct": 2.0
       }
     ],
     "themes": [
-      "High demand for AutoCAD Civil 3D and land development experience",
-      "Strong emphasis on Texas Professional Engineer (PE) licensure",
-      "Growth in municipal infrastructure and renewable energy/power sectors",
-      "Strong emphasis on EIT and PE licensure requirements across Texas offices",
-      "Prevalence of specialized tracks such as Land Development, Water Resources, and SUE/Utility Coordination",
-      "Frequent requirement for design software proficiency including AutoCAD Civil 3D and MicroStation"
+      "High prevalence of AI and cloud infrastructure development",
+      "Strong demand for backend languages like Java and C++",
+      "Hybrid and on-site work arrangements dominating the Austin market",
+      "Austin local and hybrid or remote flexibility",
+      "Diverse industry sectors including finance, hardware, and government tech"
     ],
     "relevant_posting_ids": [
-      "5970546353",
-      "5998113079",
-      "5980667288",
-      "5990799843",
-      "5990797242",
-      "5990800745",
-      "5976868007",
-      "5999154939",
-      "5941448342",
-      "5997017120",
-      "5998544912",
-      "5984360825",
-      "5968853720",
-      "5985997211",
-      "5954103462",
-      "5954103464",
-      "5954103473",
-      "5954103460",
-      "5970341744",
-      "5970341733",
-      "5970341762",
-      "5970341905",
-      "5947867123",
-      "5985782653",
-      "5931802971",
-      "5961349608",
-      "5970341841",
-      "5970341857",
-      "5970341775",
-      "5970342027",
-      "5968544118",
-      "5989626952",
-      "5938843552",
-      "5975881343",
-      "5954103430",
-      "5970090066",
-      "5995865911",
-      "5966061511",
-      "5969216050",
-      "5966061506",
-      "5986337284",
-      "5974847956",
-      "5952667671",
-      "5997119872",
-      "5969216045",
-      "6002437625",
-      "5953851915",
-      "5966061498",
-      "5966733832",
-      "5967067581",
-      "5965555120",
-      "5960522874",
-      "5960522866",
-      "5960522868",
-      "5927666712",
-      "5946656314",
-      "5979368353",
-      "5994619096",
-      "5927322773",
-      "6002416200",
-      "5954137878",
-      "5958221218",
-      "5938023647",
-      "5927640173",
-      "5984730783",
-      "5997984120",
-      "5944582163",
-      "5947804422",
-      "5940287885",
-      "6000947168",
-      "5977312712",
-      "5977312711",
-      "5930080082",
-      "5956951036",
-      "5957014380",
-      "5999015236",
-      "5983535152",
-      "5936717870",
-      "5954089097",
-      "5985934414",
-      "5999891374",
-      "5941561256",
-      "5954474512",
-      "5927637186",
-      "5936777376",
-      "6002249273",
-      "5933366665",
-      "5965884724",
-      "5933069718"
+      "5996272974",
+      "5996272946",
+      "5975947797",
+      "5994772344",
+      "5996233668",
+      "5994422570",
+      "5996234281",
+      "5977580690",
+      "5994772126",
+      "5988225894",
+      "5989975507",
+      "5993735106",
+      "5989978241",
+      "5989973342",
+      "5993502432",
+      "5983861164",
+      "5983862005",
+      "5993502929",
+      "5983861431",
+      "5993502952",
+      "5993502930",
+      "5993502129",
+      "5993502878",
+      "5988076392",
+      "5998555187",
+      "5993502239",
+      "6000390924",
+      "5991300544",
+      "5990067081",
+      "5993502454",
+      "5993502328",
+      "5993502250",
+      "5993502921",
+      "5993502915",
+      "5989972318",
+      "5998545109",
+      "5993502319",
+      "5980531765",
+      "5999307225",
+      "5966895741",
+      "5998097841",
+      "5991316867",
+      "5968756436",
+      "5992379691",
+      "5992379177",
+      "5981041302",
+      "5990880841",
+      "5978737827",
+      "6001194900"
     ]
   },
   "run_notes": {
     "questions_asked": [
-      "What specific engineering discipline are you hiring for (e.g., Software, Mechanical, Civil)?",
-      "What specific city in Texas or remote preference applies to this role?",
-      "What is the expected seniority level for this position?"
+      "What specific engineering discipline are you looking for (e.g., Software, Mechanical, DevOps)?",
+      "Which city or metro area in Texas should we target, or is the role remote anywhere in Texas?"
     ],
     "answers_given": [
-      "civil",
-      "hybrid",
-      "fresher level"
+      "Software",
+      "Austin, TX (hybrid)"
     ],
-    "raw_postings_fetched": 96,
-    "duplicates_removed": 7,
-    "postings_analysed": 89,
-    "retries_performed": 1,
-    "broadening_steps": [
-      "Retry 1: found 2 postings; broadened titles=['Civil Engineer', 'Entry Level Civil Engineer', 'Civil Engineer EIT', 'Junior Civil Engineer', 'Graduate Civil Engineer'], location='Texas', date_days=60."
-    ],
-    "confidence_thresholds_used": "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 postings (or 3-4 disclosed salaries); Low: <10 postings (or <3 disclosed salaries).",
+    "raw_postings_fetched": 50,
+    "duplicates_removed": 1,
+    "postings_analysed": 49,
+    "retries_performed": 0,
+    "broadening_steps": [],
+    "confidence_thresholds_used": "High: >=25 relevant postings (and >=5 disclosed salaries for pay insights); Medium: 10-24 relevant postings (and >=3 disclosed salaries for pay insights); Low: <10 relevant postings (or <3 disclosed salaries).",
     "assumptions": [
       "Inferred output currency 'USD' from location 'Texas'.",
-      "Assumed Austin, Texas as the default major hub since the location answer provided a work mode instead of a city.",
-      "Excluded 57 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
+      "Excluded 44 ML-predicted Adzuna salary estimates from median/IQR calculations so pay metrics reflect employer-disclosed salaries only."
     ],
     "api_warnings": [
-      "Adzuna API returned HTTP 503 for query 'Civil Engineer EIT'."
+      "LLM attempt 1 on gemini-3.8-flash failed (GoogleAPIError)."
     ]
   }
 }

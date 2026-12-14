@@ -1,5 +1,5 @@
 {
-  "thread_id": "9bd12d6e-96e9-45e7-9f1c-86fe0358fd8e",
+  "thread_id": "83a5788f-15a2-4a17-a9bc-4484607871b1",
   "input_request": {
     "role": "Data Analyst",
     "location": "Bangalore",
@@ -15,13 +15,13 @@
       "Data Analyst",
       "Business Intelligence Analyst",
       "BI Analyst",
-      "Analytics Analyst"
+      "Data Analytics Specialist"
     ],
     "location": "Bangalore",
     "country_code": "in",
     "date_days": 30,
-    "target_postings": 50,
-    "rationale": "Bangalore is a high-volume market in India for data professionals. Combining 'Data Analyst' with adjacent BI and analytics titles captures standard market postings across both tech startups and enterprise firms."
+    "target_postings": 60,
+    "rationale": "Focusing on core Data Analyst and common BI variants in Bangalore to capture the high volume of analytical openings in this tech hub."
   },
   "tool_calls_log": [
     {
